@@ -189,6 +189,13 @@ async function filterMemories(){
   const dir = $("#sortSelect")?.value || "desc";
 
   let list = await getAllMemories();
+  // ADD THESE LINES to hide future memories
+  const today = new Date().toISOString().slice(0, 10);
+  list = list.filter(m => {
+    // If there is no unlock date, or the unlock date is today or earlier, show it!
+    if (!m.unlockDate) return true;
+    return m.unlockDate <= today;
+  });
 
   if(tag){
     list = list.filter(m => (m.tags || []).includes(tag));
@@ -918,15 +925,23 @@ async function initAddMemory(){
     const date = ($("#newDate").value || "").trim() || new Date().toISOString().slice(0,10);
     const title = ($("#newTitle").value || "").trim();
     const story = ($("#newStory").value || "").trim();
-    const tags = ($("#newTags").value || "")
+   const tags = ($("#newTags").value || "")
       .split(",")
       .map(s => s.trim())
       .filter(Boolean);
+
+    // ADD THIS LINE to grab the unlock date from the form
+    const unlockDate = $("#newUnlockDate")?.value || null;
 
     if(!title || !story){
       setStatus("Title and story are required.");
       return;
     }
+
+    // ... (keep the media processing code as is) ...
+
+    // UPDATE THIS LINE to include the unlockDate in the saved object
+    const newMem = { date, title, story, tags, media, unlockDate };
 
     const files = $("#newMedia")?.files;
     const media = [];
