@@ -950,23 +950,18 @@ async function initAddMemory(){
     const date = ($("#newDate").value || "").trim() || new Date().toISOString().slice(0,10);
     const title = ($("#newTitle").value || "").trim();
     const story = ($("#newStory").value || "").trim();
-   const tags = ($("#newTags").value || "")
+    const tags = ($("#newTags").value || "")
       .split(",")
       .map(s => s.trim())
       .filter(Boolean);
 
-    // ADD THIS LINE to grab the unlock date from the form
+    // Grab the unlock date from the form
     const unlockDate = $("#newUnlockDate")?.value || null;
 
     if(!title || !story){
       setStatus("Title and story are required.");
       return;
     }
-
-    // ... (keep the media processing code as is) ...
-
-    // UPDATE THIS LINE to include the unlockDate in the saved object
-    const newMem = { date, title, story, tags, media, unlockDate };
 
     const files = $("#newMedia")?.files;
     const media = [];
@@ -990,7 +985,8 @@ async function initAddMemory(){
       }
     }
 
-    const newMem = { date, title, story, tags, media };
+    // THE FIX: Declare newMem ONLY ONCE here, including both media and unlockDate!
+    const newMem = { date, title, story, tags, media, unlockDate };
 
     const saved = (await kvGet(STORAGE_KEY_MEMS)) || [];
     saved.unshift(newMem);
