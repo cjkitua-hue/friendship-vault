@@ -1055,19 +1055,22 @@ body.dark-theme label {
   color: #b7b7ad !important; 
 }
 
-/* --- High-contrast Inputs & Textareas for Dark Mode --- */
-body.dark-theme .input,
-body.dark-theme .select,
-body.dark-theme .textarea {
+/* --- High-Contrast Elements for Timeline/Add Memory Inputs --- */
+body.dark-theme #addMemoryCard .input,
+body.dark-theme #addMemoryCard .select,
+body.dark-theme #addMemoryCard .textarea,
+body.dark-theme .filters .input,
+body.dark-theme .filters .select {
   background: #1b201b !important;
-  color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important; /* Forces input text to be bright white */
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
 }
 
-/* Sharp contrast placeholder text */
-body.dark-theme .input::placeholder,
-body.dark-theme .textarea::placeholder {
-  color: #9e9e93 !important;
+/* Brightens placeholder text in standard dark inputs */
+body.dark-theme #addMemoryCard .input::placeholder,
+body.dark-theme #addMemoryCard .textarea::placeholder,
+body.dark-theme .filters .input::placeholder {
+  color: #a3a398 !important;
   opacity: 1;
 }
 
@@ -1079,18 +1082,12 @@ body.dark-theme .nav-btn {
   border-color: rgba(255, 255, 255, 0.15);
 }
 
-/* --- Quick Action Buttons Uniformity --- */
+/* --- Quick Action & Control Buttons Uniformity --- */
 body.dark-theme .cta-row .btn,
 body.dark-theme .cta-row .btn.ghost,
 body.dark-theme .primary,
 body.dark-theme .ghost,
-body.dark-theme .media-btn {
-  background: #efe4d6 !important;
-  color: #1f1b17 !important;
-  border: 1px solid #c5ad93 !important;
-}
-
-/* --- Accessibility Fix for Notes Tab Elements --- */
+body.dark-theme .media-btn,
 body.dark-theme .notes-controls .ghost,
 body.dark-theme .notes-controls .primary,
 body.dark-theme .note-row .ghost,
@@ -1101,10 +1098,57 @@ body.dark-theme .note-row .primary {
   opacity: 1 !important;
 }
 
-/* Hover effects for buttons */
 body.dark-theme .primary:hover,
 body.dark-theme .nav-btn:hover,
 body.dark-theme .btn:hover {
   border-color: #8a9b6e !important;
   background: #e5dacb !important;
+}
+
+/* --- CRADLE OF TIME: DEEP AGED PARCHMENT NOTEBOOK --- */
+body.dark-theme #notes .textarea {
+  /* Rich, atmospheric deep brown vintage paper background */
+  background:
+    /* Ink staining / aging shadows */
+    radial-gradient(900px 420px at 20% 20%, rgba(40, 26, 13, 0.4), transparent 70%),
+    radial-gradient(600px 350px at 80% 15%, rgba(20, 15, 8, 0.5), transparent 60%),
+    
+    /* Intricate micro-grain texture overlay simulating organic fibers */
+    repeating-linear-gradient(
+      45deg,
+      rgba(0, 0, 0, 0.08) 0px,
+      rgba(0, 0, 0, 0.08) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.02) 0px,
+      rgba(255, 255, 255, 0.02) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+
+    /* Darker, warm golden ruled lines spaced cleanly at 32px matching your theme layout */
+    linear-gradient(transparent 31px, rgba(191, 154, 84, 0.15) 32px) 0 0 / 100% 32px,
+    
+    /* Base tone: Warm charcoal umber raw parchment foundation */
+    #231c15 !important;
+
+  /* Border styling making it sit beautifully inside the slate frame */
+  border: 1px solid rgba(191, 154, 84, 0.25) !important;
+  box-shadow: 
+    inset 0 4px 20px rgba(0, 0, 0, 0.6),
+    0 8px 24px rgba(0, 0, 0, 0.35) !important;
+
+  /* Text color adjusted to a glowing warm gold/cream ink for high-contrast elite reading */
+  color: #f4ebd9 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  font-weight: 500;
+}
+
+/* Warm tone styling for the placeholder text inside the parchment */
+body.dark-theme #notes .textarea::placeholder {
+  color: rgba(191, 154, 84, 0.45) !important;
+  text-shadow: none;
 }
