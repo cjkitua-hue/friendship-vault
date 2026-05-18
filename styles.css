@@ -1018,7 +1018,76 @@ html, body{
   gap: 6px; /* tighter list */
   font-size: 0.85rem; /* slightly smaller text */
 }
+/* ---------- DARK THEME OVERRIDES ---------- */
+body.dark-theme {
+  background: var(--bg);
+  color: var(--text);
+}
 
+body.dark-theme .topbar, 
+body.dark-theme .footer {
+  background: rgba(15,17,16,.85);
+  border-color: var(--stroke);
+}
+
+body.dark-theme .card,
+body.dark-theme .home-card,
+body.dark-theme .addbar,
+body.dark-theme .index-row,
+body.dark-theme .index-item {
+  background: var(--panel);
+  border-color: var(--stroke);
+  color: var(--text);
+}
+
+body.dark-theme .hero h1,
+body.dark-theme .brand-title,
+body.dark-theme .mem-title,
+body.dark-theme .index-row-title,
+body.dark-theme .index-title {
+  color: var(--text);
+}
+
+body.dark-theme .muted,
+body.dark-theme .brand-subtitle { 
+  color: var(--muted); 
+}
+
+body.dark-theme .input,
+body.dark-theme .select,
+body.dark-theme .textarea {
+  background: var(--panel2) !important;
+  color: var(--text) !important;
+  border-color: var(--stroke) !important;
+}
+
+body.dark-theme .input::placeholder,
+body.dark-theme .textarea::placeholder {
+  color: var(--muted) !important;
+}
+
+body.dark-theme .tag,
+body.dark-theme .notes-tag,
+body.dark-theme .nav-btn {
+  background: var(--panel2);
+  color: var(--text);
+  border-color: var(--stroke);
+}
+
+body.dark-theme .btn,
+body.dark-theme .primary,
+body.dark-theme .ghost,
+body.dark-theme .media-btn {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--stroke);
+}
+
+body.dark-theme .primary:hover,
+body.dark-theme .nav-btn:hover {
+  border-color: rgba(138,155,110,.45);
+  background: rgba(138,155,110,.10);
+}
 
 
 
