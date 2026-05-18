@@ -10,6 +10,10 @@ const QUOTES = [
   "Fear not, for I am with you; be not dismayed, for I am your God. I will strengthen you, I will help you, I will uphold you with my righteous hand. Isaiah 41:10 NKJV",
   "Let the morning bring me word of your unfailing love, for I have put my trust in you. Show me the way I should go, for to you I entrust my life.-Psalms 143:8 NIV",
   "I can do all things through Christ who strengthens me. Philippians 4:13 NKJV"
+  "Don't worry about anything; on the contrary, make your requests known to God by prayer and petition, with thanks giving.- Philippians 4:6 CJB"
+  "For God gave us a Spirit who produces not timidity, but power, love and self-discipline.- 2 Timothy 1:7 CJB"
+  "Don't let yourselves be disturbed. Trust in God and trust in me.- John 14:1 CJB"
+  "For I know what plans I have in mind for you,' says Adonai, 'plans for well-being, not for bad things; so that you can have hope and a future.- Jeremieah 29:11 CJB"
 ];
 
 const AUDIO_FILE = "assets/audio/The Road That Knows My Name.mp3"; // change or leave empty ""
