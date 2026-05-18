@@ -1026,8 +1026,8 @@ body.dark-theme {
 
 body.dark-theme .topbar, 
 body.dark-theme .footer {
-  background: rgba(15,17,16,.85);
-  border-color: var(--stroke);
+  background: rgba(15, 17, 16, 0.9);
+  border-color: rgba(255, 255, 255, 0.15);
 }
 
 body.dark-theme .card,
@@ -1036,7 +1036,7 @@ body.dark-theme .addbar,
 body.dark-theme .index-row,
 body.dark-theme .index-item {
   background: var(--panel);
-  border-color: var(--stroke);
+  border-color: rgba(255, 255, 255, 0.12);
   color: var(--text);
 }
 
@@ -1045,25 +1045,30 @@ body.dark-theme .brand-title,
 body.dark-theme .mem-title,
 body.dark-theme .index-row-title,
 body.dark-theme .index-title {
-  color: var(--text);
+  color: #ffffff;
 }
 
 body.dark-theme .muted,
-body.dark-theme .brand-subtitle { 
-  color: var(--muted); 
+body.dark-theme .brand-subtitle,
+body.dark-theme .small,
+body.dark-theme label { 
+  color: #b7b7ad !important; 
 }
 
+/* --- High-contrast Inputs & Textareas for Dark Mode --- */
 body.dark-theme .input,
 body.dark-theme .select,
 body.dark-theme .textarea {
-  background: var(--panel2) !important;
-  color: var(--text) !important;
-  border-color: var(--stroke) !important;
+  background: #1b201b !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
 }
 
+/* Sharp contrast placeholder text */
 body.dark-theme .input::placeholder,
 body.dark-theme .textarea::placeholder {
-  color: var(--muted) !important;
+  color: #9e9e93 !important;
+  opacity: 1;
 }
 
 body.dark-theme .tag,
@@ -1071,23 +1076,35 @@ body.dark-theme .notes-tag,
 body.dark-theme .nav-btn {
   background: var(--panel2);
   color: var(--text);
-  border-color: var(--stroke);
+  border-color: rgba(255, 255, 255, 0.15);
 }
 
-body.dark-theme .btn,
+/* --- Quick Action Buttons Uniformity --- */
+body.dark-theme .cta-row .btn,
+body.dark-theme .cta-row .btn.ghost,
 body.dark-theme .primary,
 body.dark-theme .ghost,
 body.dark-theme .media-btn {
-  background: transparent;
-  color: var(--text);
-  border-color: var(--stroke);
+  background: #efe4d6 !important;
+  color: #1f1b17 !important;
+  border: 1px solid #c5ad93 !important;
 }
 
+/* --- Accessibility Fix for Notes Tab Elements --- */
+body.dark-theme .notes-controls .ghost,
+body.dark-theme .notes-controls .primary,
+body.dark-theme .note-row .ghost,
+body.dark-theme .note-row .primary {
+  background: #efe4d6 !important;
+  color: #1f1b17 !important;
+  border: 1px solid #c5ad93 !important;
+  opacity: 1 !important;
+}
+
+/* Hover effects for buttons */
 body.dark-theme .primary:hover,
-body.dark-theme .nav-btn:hover {
-  border-color: rgba(138,155,110,.45);
-  background: rgba(138,155,110,.10);
+body.dark-theme .nav-btn:hover,
+body.dark-theme .btn:hover {
+  border-color: #8a9b6e !important;
+  background: #e5dacb !important;
 }
-
-
-
