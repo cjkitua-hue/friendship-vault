@@ -131,6 +131,31 @@ async function saveMemories(savedMemories){
   await kvSet(STORAGE_KEY_MEMS, savedMemories);
 }
 // ---------- UI helpers ----------
+function initThemeToggle() {
+  const btn = document.getElementById('themeToggle');
+  if (!btn) return;
+
+  // Check if they previously saved a preference
+  const savedTheme = localStorage.getItem('fv_theme');
+  if (savedTheme === 'dark') {
+    document.body.classList.add('dark-theme');
+    btn.textContent = '☀️ Light Mode';
+  }
+
+  // Listen for the click
+  btn.addEventListener('click', () => {
+    document.body.classList.toggle('dark-theme');
+    const isDark = document.body.classList.contains('dark-theme');
+
+    if (isDark) {
+      localStorage.setItem('fv_theme', 'dark');
+      btn.textContent = '☀️ Light Mode';
+    } else {
+      localStorage.setItem('fv_theme', 'light');
+      btn.textContent = '🌙 Dark Mode';
+    }
+  });
+}
 function setActiveSection(id){
   $$(".section").forEach(s => s.classList.remove("active"));
   $$(".nav-btn").forEach(b => b.classList.remove("active"));
@@ -1196,6 +1221,7 @@ function initHomeShortcuts() {
 // ---------- Boot ----------
 (async function boot(){
   initNav();
+  initThemeToggle(); // <--- ADD IT HERE
   initModal();
   initQuotes();
   
