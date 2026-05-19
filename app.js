@@ -735,7 +735,7 @@ function initNotes(){
   }
 
   function openPage(p, { forceReadOnly } = {}){
-    box.value = p.content || "";
+   box.innerHTML = p.content || "";
     renderTags(p);
     updateEditVisibility(p);
 
@@ -752,7 +752,7 @@ function initNotes(){
     const pages = loadPages();
     const p = currentPage(pages);
 
-    p.content = box.value;
+   p.content = box.innerHTML;
     p.updatedAt = nowISO();
 
     if(markSavedOnce) p.savedOnce = true;
@@ -851,7 +851,7 @@ function initNotes(){
     p.updatedAt = nowISO();
     savePages(pages);
 
-    box.value = "";
+    box.innerHTML = "";
   });
 
   newBtn.addEventListener("click", () => {
@@ -1261,7 +1261,9 @@ function initHomeShortcuts() {
   initNav();
   initThemeToggle(); // <--- ADD IT HERE
   initModal();
-  initQuotes();
+  initQuotes();  
+
+  initVaultRemembers();
   
   initHomeShortcuts();
 
