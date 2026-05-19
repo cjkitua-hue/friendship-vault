@@ -253,8 +253,15 @@ or preserve today in a time capsule.</p>
     <div id="notesIndexPanel" class="notes-index card" style="display:none;"></div>
 
     <!-- Actual notebook -->
-    <textarea id="notesBox" class="textarea" placeholder="Write your thoughts…"></textarea>
+    <div class="rich-toolbar" style="display:flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap;">
+      <button type="button" class="ghost small-tool-btn" onclick="document.execCommand('bold', false, null)"><b>B</b></button>
+      <button type="button" class="ghost small-tool-btn" onclick="document.execCommand('italic', false, null)"><i>I</i></button>
+      <button type="button" class="ghost small-tool-btn" onclick="document.execCommand('underline', false, null)"><u>U</u></button>
+      <button type="button" class="ghost small-tool-btn" onclick="document.execCommand('insertUnorderedList', false, null)">• List</button>
+      <button type="button" class="ghost small-tool-btn" onclick="document.execCommand('insertOrderedList', false, null)">1. List</button>
+    </div>
 
+    <div id="notesBox" contenteditable="true" class="textarea" data-placeholder="Write your thoughts…"></div>
     <div class="note-row">
       <button class="ghost" id="editNotesBtn" type="button">Edit</button>
       <button class="primary" id="saveNotesBtn">Save</button>
