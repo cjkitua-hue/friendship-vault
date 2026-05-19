@@ -1165,7 +1165,6 @@ function initFilters(){
   $("#tagSelect")?.addEventListener("change", filterMemories);
   $("#sortSelect")?.addEventListener("change", filterMemories);
 }
-
 function initModal(){
   $("#closeModal")?.addEventListener("click", closeModal);
   $("#modal")?.addEventListener("click", (e) => {
@@ -1173,6 +1172,49 @@ function initModal(){
   });
   document.addEventListener("keydown", (e) => {
     if(e.key === "Escape") closeModal();
+  });
+}
+async function initVaultRemembers() {
+  const container = $("#vaultRememberContent");
+  const btn = $("#btnAnotherRemembered");
+  if (!container || !btn) return;
+
+  async function showRandomMemory() {
+    const allMemories = await getAllMemories();
+    
+    // Fallback if the user has no memories added yet
+    if (allMemories.length === 0) {
+      container.innerHTML = `
+        <p class="memory-quote">“A memory will appear here once your vault grows.”</p>
+        <p class="memory-meta">— waiting for your story</p>
+      `;
+      return;
+    }
+    // Pick a random index
+    const randomIndex = Math.floor(Math.random() * allMemories.length);
+    const m = allMemories[randomIndex];
+
+    // Build the memory preview snippet safely
+    container.innerHTML = `
+      <p class="memory-quote" style="font-style: italic; font-weight: 600; color: #ffffff;">
+        “${escapeHtml(m.title)}”
+      </p>
+      <p class="muted small" style="margin-top: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+        ${escapeHtml(m.story)}
+      </p>
+      <p class="memory-meta" style="color: var(--olive); font-size: 12px; margin-top: 8px; font-weight: 700;">
+        — ${escapeHtml(m.date)}
+      </p>
+    `;
+  }
+
+  // Run once immediately when home loads
+  await showRandomMemory();
+
+  // Wire up the button click
+  btn.addEventListener("click", async (e) => {
+    e.preventDefault();
+    await showRandomMemory();
   });
 }
 // ---------- Home Page Shortcuts ----------
