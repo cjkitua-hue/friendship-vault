@@ -1,16 +1,21 @@
-// --- CLOUD DATABASE SETUP ---
-const SUPABASE_URL = 'https://sqwsfvrpddltmnkktqlm.supabase.co'; // Fixed the URL and added the closing quote!
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNxd3NmdnJwZGRsdG1ua2t0cWxtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyNjk1MzgsImV4cCI6MjA5NDg0NTUzOH0.lycpEoDZlRcmrGF1h4EF3vpFNZiK6ReZ0TgAzQVPmHI';
+// Remove the 'let supabase;' line entirely. 
+// We will attach it directly to the browser's global window object.
 
-// Wrap in a try-catch so a connection error NEVER crashes your local buttons!
-// Declare it once here, and only here
-let supabase; 
-try {
-  // Use assignment (=), NOT declaration (let/const) here
-  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-} catch (err) {
-  console.error("Supabase failed to initialize. Check keys/connection.", err);
+const SUPABASE_URL = 'https://sqwsfvrpddltmnkktqlm.supabase.co';
+const SUPABASE_KEY = 'YOUR_KEY_HERE';
+
+if (!window.supabaseClient) {
+  try {
+    // We attach it to window so it is available everywhere, 
+    // but only if it doesn't already exist.
+    window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  } catch (err) {
+    console.error("Supabase failed:", err);
+  }
 }
+
+// Now, instead of using 'supabase' in your code, use 'window.supabaseClient'
+// e.g., in your functions: await window.supabaseClient.from('memories')...
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
