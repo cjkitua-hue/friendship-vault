@@ -1228,17 +1228,25 @@ async function initVaultRemembers() {
   async function showRandomMemory() {
     const allMemories = await getAllMemories();
     
+    // THE SECURITY FILTER: Hide time capsules!
+    const today = new Date().toISOString().slice(0, 10);
+    const validMemories = allMemories.filter(m => {
+      if (!m.unlockDate) return true;
+      return m.unlockDate <= today;
+    });
+
     // Fallback if the user has no memories added yet
-    if (allMemories.length === 0) {
+    if (validMemories.length === 0) {
       container.innerHTML = `
         <p class="memory-quote">“A memory will appear here once your vault grows.”</p>
         <p class="memory-meta">— waiting for your story</p>
       `;
       return;
     }
+    
     // Pick a random index
-    const randomIndex = Math.floor(Math.random() * allMemories.length);
-    const m = allMemories[randomIndex];
+    const randomIndex = Math.floor(Math.random() * validMemories.length);
+    const m = validMemories[randomIndex];
 
     // Build the memory preview snippet safely
     container.innerHTML = `
