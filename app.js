@@ -135,26 +135,37 @@ async function mediaMetaGet(id){
 const STORAGE_KEY_MEMS = "fv_memories_v1";
 
 async function getAllMemories(){
-  // Ask the cloud for all memories
-  const { data, error } = await supabase
-    .from('memories')
-    .select('*')
-    .order('date', { ascending: false });
-
-  if (error) {
-    console.error("Cloud Error:", error);
-    return [];
+  // 1. Guard against uninitialized Supabase
+  if (!supabase) {
+    console.warn("Supabase is offline: Falling back to local data.");
+    return [...(Array.isArray(MEMORIES) ? MEMORIES : [])];
   }
 
-  // Convert the text back into arrays for your tags and media
-  const cloudMemories = (data || []).map(m => {
-    return {
-      ...m,
-      tags: m.tags ? JSON.parse(m.tags) : [],
-      media: m.media ? JSON.parse(m.media) : []
-    };
-  });
+  try {
+    const { data, error } = await supabase
+      .from('memories')
+      .select('*')
+      .order('date', { ascending: false });
 
+    if (error) {
+      console.error("Cloud Error:", error);
+      return [...(Array.isArray(MEMORIES) ? MEMORIES : [])];
+    }
+
+    const cloudMemories = (data || []).map(m => {
+      return {
+        ...m,
+        tags: m.tags ? JSON.parse(m.tags) : [],
+        media: m.media ? JSON.parse(m.media) : []
+      };
+    });
+
+    return [...cloudMemories, ...(Array.isArray(MEMORIES) ? MEMORIES : [])];
+  } catch (err) {
+    console.error("Unexpected error fetching memories:", err);
+    return [...(Array.isArray(MEMORIES) ? MEMORIES : [])];
+  }
+}
   // Keep the hardcoded memories from data.js mixed in
   return [...cloudMemories, ...(Array.isArray(MEMORIES) ? MEMORIES : [])];
 }
