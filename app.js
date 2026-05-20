@@ -1,6 +1,11 @@
+// --- CLOUD DATABASE SETUP ---
+const SUPABASE_URL = 'https://supabase.com/dashboard/project/sqwsfvrpddltmnkktqlm';
+const SUPABASE_KEY = 'EyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNxd3NmdnJwZGRsdG1ua2t0cWxtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyNjk1MzgsImV4cCI6MjA5NDg0NTUzOH0.lycpEoDZlRcmrGF1h4EF3vpFNZiK6ReZ0TgAzQVPmHI';
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
-
+// ... rest of your code continues below ...
 // ---------- IndexedDB helper (Blobs + JSON) ----------
 const DB_NAME = "friendship_vault_db";
 const DB_VERSION = 1;
@@ -123,12 +128,28 @@ async function mediaMetaGet(id){
 const STORAGE_KEY_MEMS = "fv_memories_v1";
 
 async function getAllMemories(){
-  const saved = (await kvGet(STORAGE_KEY_MEMS)) || [];
-  return [...saved, ...(Array.isArray(MEMORIES) ? MEMORIES : [])];
-}
+  // Ask the cloud for all memories
+  const { data, error } = await supabase
+    .from('memories')
+    .select('*')
+    .order('date', { ascending: false });
 
-async function saveMemories(savedMemories){
-  await kvSet(STORAGE_KEY_MEMS, savedMemories);
+  if (error) {
+    console.error("Cloud Error:", error);
+    return [];
+  }
+
+  // Convert the text back into arrays for your tags and media
+  const cloudMemories = (data || []).map(m => {
+    return {
+      ...m,
+      tags: m.tags ? JSON.parse(m.tags) : [],
+      media: m.media ? JSON.parse(m.media) : []
+    };
+  });
+
+  // Keep the hardcoded memories from data.js mixed in
+  return [...cloudMemories, ...(Array.isArray(MEMORIES) ? MEMORIES : [])];
 }
 // ---------- UI helpers ----------
 function initThemeToggle() {
@@ -985,12 +1006,29 @@ async function initAddMemory(){
       }
     }
 
-    // THE FIX: Declare newMem ONLY ONCE here, including both media and unlockDate!
-    const newMem = { date, title, story, tags, media, unlockDate };
+    // Convert arrays to text strings so they fit in our database columns
+    const tagsText = JSON.stringify(tags);
+    const mediaText = JSON.stringify(media);
 
-    const saved = (await kvGet(STORAGE_KEY_MEMS)) || [];
-    saved.unshift(newMem);
-    await saveMemories(saved);
+    const newMem = { 
+      date, 
+      title, 
+      story, 
+      tags: tagsText, 
+      media: mediaText, 
+      "unlockDate": unlockDate 
+    };
+
+    // Send it to the cloud!
+    const { error } = await supabase
+      .from('memories')
+      .insert([newMem]);
+
+    if (error) {
+      console.error("Failed to save to cloud:", error);
+      setStatus("Error saving to cloud.");
+      return;
+    }
 
     $("#newTitle").value = "";
     $("#newStory").value = "";
