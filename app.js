@@ -1083,7 +1083,14 @@ async function initAddMemory(){
   });
 }
  // ---------- Backup ----------
-async function initBackup(){
+async function initBackup() {
+  // 1. GUARD: Prevent crashes if Supabase is offline/not initialized
+  if (typeof supabase === 'undefined' || !supabase) {
+    console.warn("Supabase is offline: Backup sync features are disabled.");
+    // We return early so the rest of the function doesn't execute
+    return;
+  }
+
   const exportBtn = $("#exportBtn");
   const importBtn = $("#importBtn");
   const importFile = $("#importFile");
@@ -1113,6 +1120,7 @@ async function initBackup(){
           mediaData[id] = await blobToBase64(blob);
         }
       }
+      
       // Assemble everything into a single V2 Backup Object
       const backup = {
         version: 2,
@@ -1142,11 +1150,12 @@ async function initBackup(){
 
   importBtn?.addEventListener("click", async () => {
     const file = importFile?.files?.[0];
-    // New version (gives you a heads-up)
-if(!file) {
-  alert("Please select a .json backup file first.");
-  return;
-}
+    
+    if(!file) {
+      alert("Please select a .json backup file first.");
+      return;
+    }
+    
     importBtn.textContent = "Importing...";
     importBtn.disabled = true;
 
@@ -1174,7 +1183,7 @@ if(!file) {
         if (data.mediaData) {
           for (const [id, b64] of Object.entries(data.mediaData)) {
             const blob = dataURItoBlob(b64);
-            await mediaPutWithId(blob, id); // Use our new helper to keep original IDs!
+            await mediaPutWithId(blob, id); 
           }
         }
       } else {
@@ -1187,7 +1196,7 @@ if(!file) {
       renderGallery();
       renderAudioList();
       
-      // Reload the page so the Notes section cleanly initializes with the new data
+      // Reload the page so the Notes section cleanly initializes
       if(confirm("Import complete! Press OK to refresh the page and apply all notes and media.")) {
         location.reload();
       }
