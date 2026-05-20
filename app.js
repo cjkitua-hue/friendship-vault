@@ -1,4 +1,3 @@
-// --- CLOUD DATABASE SETUP ---
 const SUPABASE_URL = 'https://sqwsfvrpddltmnkktqlm.supabase.co'; // Fixed the URL and added the closing quote!
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNxd3NmdnJwZGRsdG1ua2t0cWxtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyNjk1MzgsImV4cCI6MjA5NDg0NTUzOH0.lycpEoDZlRcmrGF1h4EF3vpFNZiK6ReZ0TgAzQVPmHI';
 
