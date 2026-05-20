@@ -133,41 +133,54 @@ async function mediaMetaGet(id){
 
 // ---------- Memories storage ----------
 const STORAGE_KEY_MEMS = "fv_memories_v1";
-
 async function getAllMemories(){
   // 1. Guard against uninitialized Supabase
   if (!supabase) {
     console.warn("Supabase is offline: Falling back to local data.");
-    return [...(Array.isArray(MEMORIES) ? MEMORIES : [])];
+    return Array.isArray(MEMORIES) ? [...MEMORIES] : [];
   }
-
   try {
     const { data, error } = await supabase
       .from('memories')
       .select('*')
       .order('date', { ascending: false });
-
-    if (error) {
-      console.error("Cloud Error:", error);
-      return [...(Array.isArray(MEMORIES) ? MEMORIES : [])];
+    // 2. If Supabase returns a table error, log it and return local data safely
+    if (error || !data || !Array.isArray(data)) {
+      console.error("Supabase data fetch failed or table layout missing:", error);
+      return Array.isArray(MEMORIES) ? [...MEMORIES] : [];
     }
+    // 3. Process the rows safely with individual try/catches inside the loop
+    const cloudMemories = [];
+    for (const m of data) {
+      try {
+        let parsedTags = [];
+        let parsedMedia = [];
 
-    const cloudMemories = (data || []).map(m => {
-      return {
-        ...m,
-        tags: m.tags ? JSON.parse(m.tags) : [],
-        media: m.media ? JSON.parse(m.media) : []
-      };
-    });
-
-    return [...cloudMemories, ...(Array.isArray(MEMORIES) ? MEMORIES : [])];
+        // Safely parse tags if they exist and are strings
+        if (m.tags) {
+          parsedTags = typeof m.tags === 'string' ? JSON.parse(m.tags) : m.tags;
+        }
+        // Safely parse media if they exist and are strings
+        if (m.media) {
+          parsedMedia = typeof m.media === 'string' ? JSON.parse(m.media) : m.media;
+        }
+        cloudMemories.push({
+          ...m,
+          tags: Array.isArray(parsedTags) ? parsedTags : [],
+          media: Array.isArray(parsedMedia) ? parsedMedia : []
+        });
+      } catch (rowError) {
+        console.warn("Skipping a malformed memory row from cloud:", rowError, m);
+        // Skip this bad row instead of crashing the whole app
+      }
+    }
+    // 4. Combine cloud memories and local fallback data safely
+    const fallback = Array.isArray(MEMORIES) ? MEMORIES : [];
+    return [...cloudMemories, ...fallback];
   } catch (err) {
-    console.error("Unexpected error fetching memories:", err);
-    return [...(Array.isArray(MEMORIES) ? MEMORIES : [])];
+    console.error("Unexpected critical error in getAllMemories:", err);
+    return Array.isArray(MEMORIES) ? [...MEMORIES] : [];
   }
-}
-  // Keep the hardcoded memories from data.js mixed in
-  return [...cloudMemories, ...(Array.isArray(MEMORIES) ? MEMORIES : [])];
 }
 // ---------- UI helpers ----------
 function initThemeToggle() {
