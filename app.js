@@ -717,7 +717,7 @@ function initNotes(){
   }
 
   function setReadOnly(isReadOnly){
-    box.readOnly = isReadOnly;
+    box.contentEditable = isReadOnly ? "false" : "true";
     if(editBtn) editBtn.textContent = isReadOnly ? "Edit" : "Lock";
     if(saveBtn) saveBtn.disabled = isReadOnly;
     if(clearBtn) clearBtn.disabled = isReadOnly;
@@ -747,7 +747,7 @@ function initNotes(){
 
     $$("#notesTagList [data-tag]").forEach(btn => {
       btn.addEventListener("click", () => {
-        if(box.readOnly) return;
+        if(box.contentEditable === "false") return;
 
         const tag = btn.getAttribute("data-tag");
         const pages = loadPages();
@@ -763,7 +763,7 @@ function initNotes(){
   }
 
   function openPage(p, { forceReadOnly } = {}){
-   box.innerHTML = p.content || "";
+    box.innerHTML = p.content || "";
     renderTags(p);
     updateEditVisibility(p);
 
@@ -780,7 +780,7 @@ function initNotes(){
     const pages = loadPages();
     const p = currentPage(pages);
 
-   p.content = box.innerHTML;
+    p.content = box.innerHTML;
     p.updatedAt = nowISO();
 
     if(markSavedOnce) p.savedOnce = true;
@@ -847,7 +847,7 @@ function initNotes(){
 
   // ----- events -----
   pageSelect.addEventListener("change", () => {
-    if(!box.readOnly){
+    if(box.contentEditable !== "false"){
       saveNow();
     }
     setCurrentId(pageSelect.value);
@@ -858,7 +858,7 @@ function initNotes(){
 
   let debounce = null;
   box.addEventListener("input", () => {
-    if(box.readOnly) return;
+    if(box.contentEditable === "false") return;
     clearTimeout(debounce);
     debounce = setTimeout(() => saveNow(), 350);
   });
@@ -871,7 +871,7 @@ function initNotes(){
   });
 
   clearBtn?.addEventListener("click", () => {
-    if(box.readOnly) return;
+    if(box.contentEditable === "false") return;
 
     const pages = loadPages();
     const p = currentPage(pages);
@@ -928,14 +928,15 @@ function initNotes(){
   });
 
   editBtn?.addEventListener("click", () => {
-    setReadOnly(!box.readOnly);
-    if(!box.readOnly) box.focus();
+    const isCurrentlyLocked = box.contentEditable === "false";
+    setReadOnly(!isCurrentlyLocked);
+    if(isCurrentlyLocked) box.focus();
   });
 
   tagInput.addEventListener("keydown", (e) => {
     if(e.key !== "Enter") return;
     e.preventDefault();
-    if(box.readOnly) return;
+    if(box.contentEditable === "false") return;
 
     const t = tagInput.value.trim();
     if(!t) return;
