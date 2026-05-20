@@ -1002,6 +1002,13 @@ async function initAddMemory(){
       setStatus("Title and story are required.");
       return;
     }
+    // --- ADD THIS SAFETY CHECK ---
+    if (!supabase) {
+      console.error("Supabase offline: Cannot save memory to cloud.");
+      setStatus("Error: Database disconnected.");
+      return;
+    }
+    // -----------------------------
 
     const files = $("#newMedia")?.files;
     const media = [];
@@ -1323,29 +1330,35 @@ function initHomeShortcuts() {
 
 // ---------- Boot ----------
 (async function boot(){
-  initNav();
-  initThemeToggle(); // <--- ADD IT HERE
-  initModal();
-  initQuotes();  
+  try {
+    initNav();
+    initThemeToggle(); 
+    initModal();
+    initQuotes();  
 
-  initVaultRemembers();
-  
-  initHomeShortcuts();
+    initVaultRemembers(); // If this fails, it won't crash boot because it's not awaited
+    
+    initHomeShortcuts();
 
-  initFilters();
-  await renderTagOptions();
-  await filterMemories();
+    initFilters();
+    await renderTagOptions();
+    await filterMemories();
 
-  initGalleryUI();
-  await renderGallery();
+    initGalleryUI();
+    await renderGallery();
 
-  initAudioUI();
-  await renderAudioList();
+    initAudioUI();
+    await renderAudioList();
 
-  initNotes();
-  await initAddMemory();
-  await initBackup();
-  initAddMemoryToggle();
+    initNotes();
+    await initAddMemory();
+    await initBackup();
+    initAddMemoryToggle();
 
-  setActiveSection("home");
+    setActiveSection("home");
+  } catch (err) {
+    console.error("Critical boot failure:", err);
+    // Force the UI to show the home section even if something broke
+    setActiveSection("home");
+  }
 })();
