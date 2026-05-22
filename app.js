@@ -1107,7 +1107,7 @@ async function initAddMemory(){
     };
 
     // Send it to the cloud!
-    const { error } = await supabase
+    const { error } = await window.supabaseClient
       .from('memories')
       .insert([newMem]);
 
