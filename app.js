@@ -141,22 +141,24 @@ async function mediaMetaGet(id){
 // ---------- Memories storage ----------
 const STORAGE_KEY_MEMS = "fv_memories_v1";
 async function getAllMemories(){
-  // 1. Guard against uninitialized Supabase
-  if (!supabase) {
+  // 1. Guard against uninitialized Supabase using the global client object
+  if (!window.supabaseClient) {
     console.warn("Supabase is offline: Falling back to local data.");
     return Array.isArray(MEMORIES) ? [...MEMORIES] : [];
   }
   try {
-    const { data, error } = await supabase
+    // 2. Fetch using window.supabaseClient instead of the old variable
+    const { data, error } = await window.supabaseClient
       .from('memories')
       .select('*')
       .order('date', { ascending: false });
-    // 2. If Supabase returns a table error, log it and return local data safely
+      
+    // 3. If Supabase returns a table error, log it and return local data safely
     if (error || !data || !Array.isArray(data)) {
       console.error("Supabase data fetch failed or table layout missing:", error);
       return Array.isArray(MEMORIES) ? [...MEMORIES] : [];
     }
-    // 3. Process the rows safely with individual try/catches inside the loop
+    // 4. Process the rows safely with individual try/catches inside the loop
     const cloudMemories = [];
     for (const m of data) {
       try {
@@ -178,10 +180,9 @@ async function getAllMemories(){
         });
       } catch (rowError) {
         console.warn("Skipping a malformed memory row from cloud:", rowError, m);
-        // Skip this bad row instead of crashing the whole app
       }
     }
-    // 4. Combine cloud memories and local fallback data safely
+    // 5. Combine cloud memories and local fallback data safely
     const fallback = Array.isArray(MEMORIES) ? MEMORIES : [];
     return [...cloudMemories, ...fallback];
   } catch (err) {
@@ -995,6 +996,7 @@ function initNotes(){
 }
 
 // ---------- Add memory (stores blobs + meta so gallery/audio can list) ----------
+// ---------- Add memory (stores blobs + meta so gallery/audio can list) ----------
 async function initAddMemory(){
   const status = $("#addStatus");
   const btn = $("#addMemoryBtn");
@@ -1022,13 +1024,13 @@ async function initAddMemory(){
       setStatus("Title and story are required.");
       return;
     }
-    // --- ADD THIS SAFETY CHECK ---
-    if (!supabase) {
+    
+    // --- FIXED SAFETY CHECK ---
+    if (!window.supabaseClient) {
       console.error("Supabase offline: Cannot save memory to cloud.");
       setStatus("Error: Database disconnected.");
       return;
     }
-    // -----------------------------
 
     const files = $("#newMedia")?.files;
     const media = [];
@@ -1051,6 +1053,45 @@ async function initAddMemory(){
         });
       }
     }
+
+    // Convert arrays to text strings so they fit in our database columns
+    const tagsText = JSON.stringify(tags);
+    const mediaText = JSON.stringify(media);
+
+    const newMem = { 
+      date, 
+      title, 
+      story, 
+      tags: tagsText, 
+      media: mediaText, 
+      "unlockDate": unlockDate 
+    };
+
+    // Send it to the cloud via global client!
+    const { error } = await window.supabaseClient
+      .from('memories')
+      .insert([newMem]);
+
+    if (error) {
+      console.error("Failed to save to cloud:", error);
+      setStatus("Error saving to cloud.");
+      return;
+    }
+
+    $("#newTitle").value = "";
+    $("#newStory").value = "";
+    $("#newTags").value = "";
+    if($("#newMedia")) $("#newMedia").value = "";
+
+    setStatus("Added.");
+    await renderTagOptions();
+    await filterMemories();
+
+    // refresh Gallery/Audio because memory attachments should appear there
+    renderGallery();
+    renderAudioList();
+  });
+}
 
     // Convert arrays to text strings so they fit in our database columns
     const tagsText = JSON.stringify(tags);
@@ -1092,28 +1133,22 @@ async function initAddMemory(){
 }
  // ---------- Backup ----------
 async function initBackup() {
-  // 1. GUARD: Prevent crashes if Supabase is offline/not initialized
-  if (typeof supabase === 'undefined' || !supabase) {
+  // 1. GUARD: Prevent crashes if Supabase is offline/not initialized using global client
+  if (!window.supabaseClient) {
     console.warn("Supabase is offline: Backup sync features are disabled.");
-    // We return early so the rest of the function doesn't execute
     return;
   }
-
   const exportBtn = $("#exportBtn");
   const importBtn = $("#importBtn");
   const importFile = $("#importFile");
-
   exportBtn?.addEventListener("click", async () => {
     exportBtn.textContent = "Exporting... (Please wait)";
     exportBtn.disabled = true;
-
     try {
       // 1. Get Memories
       const memories = (await kvGet(STORAGE_KEY_MEMS)) || [];
-
       // 2. Get Notes (from localStorage)
       const notes = JSON.parse(localStorage.getItem("fv_notes_pages_v1") || "[]");
-
       // 3. Get Media Metadata & Blobs
       const mediaKeys = await mediaGetAllKeys();
       const mediaMeta = [];
@@ -1128,7 +1163,6 @@ async function initBackup() {
           mediaData[id] = await blobToBase64(blob);
         }
       }
-      
       // Assemble everything into a single V2 Backup Object
       const backup = {
         version: 2,
@@ -1137,7 +1171,6 @@ async function initBackup() {
         mediaMeta,
         mediaData
       };
-
       const outBlob = new Blob([JSON.stringify(backup)], { type: "application/json" });
       const url = URL.createObjectURL(outBlob);
 
@@ -1172,7 +1205,7 @@ async function initBackup() {
       const data = JSON.parse(text);
 
       if (Array.isArray(data)) {
-        // Fallback for your old V1 backups (Memories only)
+        // Fallback for old V1 backups (Memories only)
         await saveMemories(data);
         alert("Imported old V1 backup (memories only).");
       } else if (data.version === 2) {
@@ -1204,7 +1237,6 @@ async function initBackup() {
       renderGallery();
       renderAudioList();
       
-      // Reload the page so the Notes section cleanly initializes
       if(confirm("Import complete! Press OK to refresh the page and apply all notes and media.")) {
         location.reload();
       }
@@ -1219,7 +1251,6 @@ async function initBackup() {
     }
   });
 }
-
 // ---------- Nav / Filters / Modal ----------
 function initNav(){
   $$(".nav-btn").forEach(btn => {
