@@ -1092,45 +1092,6 @@ async function initAddMemory(){
     renderAudioList();
   });
 }
-
-    // Convert arrays to text strings so they fit in our database columns
-    const tagsText = JSON.stringify(tags);
-    const mediaText = JSON.stringify(media);
-
-    const newMem = { 
-      date, 
-      title, 
-      story, 
-      tags: tagsText, 
-      media: mediaText, 
-      "unlockDate": unlockDate 
-    };
-
-    // Send it to the cloud!
-    const { error } = await window.supabaseClient
-      .from('memories')
-      .insert([newMem]);
-
-    if (error) {
-      console.error("Failed to save to cloud:", error);
-      setStatus("Error saving to cloud.");
-      return;
-    }
-
-    $("#newTitle").value = "";
-    $("#newStory").value = "";
-    $("#newTags").value = "";
-    if($("#newMedia")) $("#newMedia").value = "";
-
-    setStatus("Added.");
-    await renderTagOptions();
-    await filterMemories();
-
-    // refresh Gallery/Audio because memory attachments should appear there
-    renderGallery();
-    renderAudioList();
-  });
-}
  // ---------- Backup ----------
 async function initBackup() {
   // 1. GUARD: Prevent crashes if Supabase is offline/not initialized using global client
