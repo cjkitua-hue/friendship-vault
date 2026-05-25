@@ -190,6 +190,20 @@ async function getAllMemories(){
     return Array.isArray(MEMORIES) ? [...MEMORIES] : [];
   }
 }
+// ---------- Backup Save Helper ----------
+async function saveMemories(memoriesArray) {
+  // Save the imported memories to your local browser database
+  await kvSet(STORAGE_KEY_MEMS, memoriesArray);
+  
+  // Attempt to sync the imported memories to the cloud
+  if (window.supabaseClient) {
+    console.log("Syncing imported memories to Supabase...");
+    for (const mem of memoriesArray) {
+      // Using upsert prevents duplicates if the memory already exists
+      await window.supabaseClient.from('memories').upsert([mem]);
+    }
+  }
+}
 // ---------- UI helpers ----------
 function initThemeToggle() {
   const btn = document.getElementById('themeToggle');
