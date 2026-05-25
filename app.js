@@ -1363,14 +1363,97 @@ function initHomeShortcuts() {
   btnCapsule?.addEventListener("click", () => setupMemoriesForm("Time Capsule", true));
 }
 
+// ---------- Supabase Authentication Controller ----------
+let isSignUpMode = false;
+
+function initAuth() {
+  const authSection = $("#auth-section");
+  const mainNav = $(".nav");
+  const authForm = $("#auth-form");
+  const toggleBtn = $("#auth-toggle-btn");
+  const statusDiv = $("#auth-status");
+
+  if (!authForm) return;
+
+  // Toggle between Sign In and Sign Up configurations
+  toggleBtn?.addEventListener("click", () => {
+    isSignUpMode = !isSignUpMode;
+    $("#auth-title").textContent = isSignUpMode ? "Create Your Vault Account" : "Welcome to The Vault";
+    $("#auth-primary-btn").textContent = isSignUpMode ? "Register Account" : "Sign In";
+    toggleBtn.textContent = isSignUpMode ? "Already have an account? Sign In" : "Don't have an account? Sign Up";
+  });
+
+  // Handle Form Submission
+  authForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!window.supabaseClient) {
+      statusDiv.textContent = "Database client offline.";
+      return;
+    }
+
+    const email = $("#auth-email").value.trim();
+    const password = $("#auth-password").value;
+    statusDiv.textContent = "Processing... Please wait.";
+
+    if (isSignUpMode) {
+      // 1. Sign Up a brand new user account
+      const { data, error } = await window.supabaseClient.auth.signUp({ email, password });
+      if (error) {
+        statusDiv.textContent = `Sign Up Failed: ${error.message}`;
+      } else {
+        statusDiv.textContent = "Registration successful! Check your email inbox for a verification link.";
+      }
+    } else {
+      // 2. Sign In an existing user account
+      const { data, error } = await window.supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        statusDiv.textContent = `Login Failed: ${error.message}`;
+      } else {
+        statusDiv.textContent = "Logged in successfully!";
+        checkUserSession(); // Update UI display visibility
+      }
+    }
+  });
+  // Check state on app startup
+  checkUserSession();
+}
+async function checkUserSession() {
+  if (!window.supabaseClient) return;
+  
+  const { data: { session } } = await window.supabaseClient.auth.getSession();
+  const authSection = $("#auth-section");
+  
+  // Get reference to standard display contents (Home section card elements, etc.)
+  const activeSection = document.querySelector(".section.active");
+
+  if (session) {
+    // User is logged in: Hide auth form card, show app navigation dashboards
+    if (authSection) authSection.style.display = "none";
+    if ($(".nav")) $(".nav").style.display = "flex";
+    
+    // Refresh lists automatically now that identity context is active
+    await filterMemories();
+    renderGallery();
+    renderAudioList();
+  } else {
+    // User is logged out: Hide core navigation dashboard screens, force auth display card
+    if (authSection) authSection.style.display = "block";
+    if ($(".nav")) $(".nav").style.display = "none";
+    
+    // Hide all sections except the login panel
+    $$(".section").forEach(sec => sec.classList.remove("active"));
+    $("#home")?.classList.add("active");
+  }
+}
 // ---------- Boot ----------
 (async function boot(){
   try {
     initNav();
     initThemeToggle(); 
     initModal();
-    initQuotes();  
+    initQuotes(); 
 
+    initAuth();
     initVaultRemembers(); // If this fails, it won't crash boot because it's not awaited
     
     initHomeShortcuts();
