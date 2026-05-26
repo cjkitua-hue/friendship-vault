@@ -1417,48 +1417,63 @@ function initAuth() {
   // Check state on app startup
   checkUserSession();
 }
+// ---------- Updated Supabase Session Gatekeeper ----------
 async function checkUserSession() {
-  if (!window.supabaseClient) return;
+  if (!window.supabaseClient) return false;
   
   const { data: { session } } = await window.supabaseClient.auth.getSession();
   const authSection = $("#auth-section");
-  
-  // Get reference to standard display contents (Home section card elements, etc.)
-  const activeSection = document.querySelector(".section.active");
+  const navigationMenu = $("#main-nav") || $(".nav");
 
   if (session) {
-    // User is logged in: Hide auth form card, show app navigation dashboards
+    // USER IS LOGGED IN: Hide auth form, reveal navigation menu
     if (authSection) authSection.style.display = "none";
-    if ($(".nav")) $(".nav").style.display = "flex";
+    if (navigationMenu) navigationMenu.style.display = "flex";
     
-    // Refresh lists automatically now that identity context is active
+    // Refresh user-specific data buckets securely
     await filterMemories();
     renderGallery();
     renderAudioList();
+    return true; // Session verified successfully
   } else {
-    // User is logged out: Hide core navigation dashboard screens, force auth display card
+    // USER IS LOGGED OUT: Force login card visibility, completely hide navigation dashboard
     if (authSection) authSection.style.display = "block";
-    if ($(".nav")) $(".nav").style.display = "none";
+    if (navigationMenu) navigationMenu.style.display = "none";
     
-    // Hide all sections except the login panel
-    $$(".section").forEach(sec => sec.classList.remove("active"));
-    $("#home")?.classList.add("active");
+    // Hide all internal content sections so they don't leak into view
+    $$(".section").forEach(sec => {
+      if (sec.id !== "auth-section") {
+        sec.classList.remove("active");
+        sec.style.display = "none";
+      }
+    });
+    return false; // No session active
   }
 }
-// ---------- Boot ----------
+
+// ---------- Secure Application Boot Sequence ----------
 (async function boot(){
   try {
+    // 1. Initialize core non-authenticated components
     initAuth();
     initNav();
     initThemeToggle(); 
     initModal();
     initQuotes(); 
 
-    initVaultRemembers(); // If this fails, it won't crash boot because it's not awaited
-    
-    initHomeShortcuts();
+    // 2. RUN THE GATEKEEPER CHECK FIRST
+    const userIsAuthenticated = await checkUserSession();
+    if (!userIsAuthenticated) {
+      console.log("🔒 Access Denied: Standing by at authentication gate.");
+      return; // STOP execution right here! Do not run data initializers.
+    }
 
+    // 3. User is verified! Safe to initialize personal cloud profiles
+    console.log("🔓 Access Granted: Initializing cloud data sync.");
+    initVaultRemembers(); 
+    initHomeShortcuts();
     initFilters();
+    
     await renderTagOptions();
     await filterMemories();
 
@@ -1473,10 +1488,11 @@ async function checkUserSession() {
     await initBackup();
     initAddMemoryToggle();
 
-    setActiveSection("home");
+    // 4. Safely present your home dashboard landing screen
+    if (typeof setActiveSection === "function") {
+      setActiveSection("home");
+    }
   } catch (err) {
-    console.error("Critical boot failure:", err);
-    // Force the UI to show the home section even if something broke
-    setActiveSection("home");
+    console.error("Critical System Boot Failure:", err);
   }
 })();
