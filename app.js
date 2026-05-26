@@ -1448,12 +1448,12 @@ async function checkUserSession() {
 // ---------- Boot ----------
 (async function boot(){
   try {
+    initAuth();
     initNav();
     initThemeToggle(); 
     initModal();
     initQuotes(); 
 
-    initAuth();
     initVaultRemembers(); // If this fails, it won't crash boot because it's not awaited
     
     initHomeShortcuts();
