@@ -55,66 +55,57 @@
 </main>
   <main class="container">
     <!-- HOME -->
-   <section id="home" class="section">
-      <div class="hero card">
-        <h1>For us — in one place.</h1>
-        <p class="muted">
-          A small, private corner of the internet for stories, photos, and moments that shouldn't disappear into timelines.
-        </p>
+<section id="home" class="section">
+    <div class="hero card">
+      <h1>For us — in one place.</h1>
+      <p class="muted">
+        A small, private corner of the internet for stories, photos, and moments that shouldn't disappear into timelines.
+      </p>
 
-        <div class="quote">
-          <div class="quote-title">Today’s line</div>
-          <div id="quoteText" class="quote-text"></div>
+      <div class="quote">
+        <div class="quote-title">Today’s line</div>
+        <div id="quoteText" class="quote-text">Loading inspiration...</div>
+      </div>
+
+      <div class="cta-row">
+        <button class="ghost" id="scrollToMemoriesBtn">Go to timeline</button>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="home-card card-remember">
+        <h3>🕰 The Vault Remembers</h3>
+        <p class="muted">Sometimes the vault opens a small window to the past.</p>
+        
+        <div id="vaultRememberContent">
+          <p class="memory-quote">
+            “A memory will appear here once your vault grows.”
+          </p>
+          <p class="memory-meta">— waiting for your story</p>
         </div>
 
         <div class="cta-row">
-		  <button class="ghost" id="scrollToMemoriesBtn">Go to timeline</button>
+          <button class="btn ghost" id="btnAnotherRemembered">Show another</button>
         </div>
       </div>
 
-      <div class="grid2">
-        <div class="home-card card-remember">
-         <h3>🕰 The Vault Remembers</h3>
+      <div class="home-card card-future">
+        <h3>✦ Quick actions</h3>
+        <p class="muted">Capture a moment, send a message to your future self, or preserve today in a time capsule.</p>
 
-		 <p class="muted">
-		Sometimes the vault opens a small window to the past.
-		</p>
-
-		<div id="vaultRememberContent">
-  			<p class="memory-quote">
-   		    “A memory will appear here once your vault grows.”
-  			</p>
-
- 		 	<p class="memory-meta">
-    		— waiting for your story
- 		 </p>
-		</div>
-
-		<div class="cta-row">
- 		  <button class="btn ghost" id="btnAnotherRemembered">
-    		Show another
- 		 </button>
-		</div>
-      </div>
-
-        <div class="home-card card-future">
-          <h3>✦ Quick actions</h3>
-		  <p class="muted">Capture a moment, send a message to your future self,
-or preserve today in a time capsule.</p>
-
-		  <div class="cta-row">
-  			<button class="btn" id="btnAddMemory">New memory</button>
- 			<button class="btn ghost" id="btnFutureLetter">Letter to Future Self</button>
-			<button class="btn ghost" id="btnTimeCapsule">Time Capsule</button>
-		  </div>
-
-		  <ul class="bullets">
- 			 <li>Memories appear instantly in your timeline</li>
-  			 <li>Letters and capsules unlock in the future</li>
-		  </ul>
+        <div class="cta-row">
+          <button class="btn" id="btnAddMemory">New memory</button>
+          <button class="btn ghost" id="btnFutureLetter">Letter to Future Self</button>
+          <button class="btn ghost" id="btnTimeCapsule">Time Capsule</button>
         </div>
+
+        <ul class="bullets">
+          <li>Memories appear instantly in your timeline</li>
+          <li>Letters and capsules unlock safely in the future</li>
+        </ul>
       </div>
-    </section>
+    </div>
+  </section>
     <!-- MEMORIES -->
     <section id="memories" class="section">
       <div class="section-head">
