@@ -1451,10 +1451,30 @@ async function checkUserSession() {
   }
 }
 
+// Utility function to cleanly handle switching between panels
+function showSection(sectionId) {
+  const sections = document.querySelectorAll(".section");
+  sections.forEach(sec => {
+    if (sec.id === `${sectionId}-section` || sec.id === sectionId) {
+      sec.style.display = "block";
+      sec.classList.add("active");
+    } else {
+      sec.style.display = "none";
+      sec.classList.remove("active");
+    }
+  });
+
+  const mainNav = document.getElementById("main-nav");
+  if (mainNav) {
+    // Hide navigation options when looking at the login panel
+    mainNav.style.display = (sectionId === "auth-section" || sectionId === "auth") ? "none" : "flex";
+  }
+}
+
 // ---------- Secure Application Boot Sequence ----------
 (async function boot(){
   try {
-    // 1. Initialize core non-authenticated components
+    // 1. Initialize core non-authenticated layouts
     initAuth();
     initNav();
     initThemeToggle(); 
@@ -1465,34 +1485,34 @@ async function checkUserSession() {
     const userIsAuthenticated = await checkUserSession();
     if (!userIsAuthenticated) {
       console.log("🔒 Access Denied: Standing by at authentication gate.");
-      return; // STOP execution right here! Do not run data initializers.
+      showSection("auth-section");
+      return; 
     }
 
     // 3. User is verified! Safe to initialize personal cloud profiles
     console.log("🔓 Access Granted: Initializing cloud data sync.");
-    initVaultRemembers(); 
-    initHomeShortcuts();
-    initFilters();
     
-    await renderTagOptions();
-    await filterMemories();
+    // Wrapped in separate blocks so an error in one module doesn't freeze the app
+    try { initVaultRemembers(); } catch(e) { console.error("Vault Remembers error:", e); }
+    try { initHomeShortcuts(); } catch(e) { console.error("Home shortcuts error:", e); }
+    try { initFilters(); } catch(e) { console.error("Filters error:", e); }
+    try { await renderTagOptions(); } catch(e) { console.error("Tag mapping error:", e); }
+    try { await filterMemories(); } catch(e) { console.error("Memory filtering error:", e); }
+    try { initGalleryUI(); } catch(e) { console.error("Gallery UI error:", e); }
+    try { await renderGallery(); } catch(e) { console.error("Gallery render error:", e); }
+    try { initAudioUI(); } catch(e) { console.error("Audio UI error:", e); }
+    try { await renderAudioList(); } catch(e) { console.error("Audio render error:", e); }
+    try { await initNotes(); } catch(e) { console.error("Notes synchronization error:", e); }
+    try { await initAddMemory(); } catch(e) { console.error("Add Memory framework error:", e); }
+    try { await initBackup(); } catch(e) { console.error("Backup system error:", e); }
+    try { initAddMemoryToggle(); } catch(e) { console.error("Toggle UI error:", e); }
 
-    initGalleryUI();
-    await renderGallery();
+    // 4. Safely reveal the environment
+    console.log("🏡 Revealing Home Space.");
+    showSection("home");
 
-    initAudioUI();
-    await renderAudioList();
-
-    initNotes();
-    await initAddMemory();
-    await initBackup();
-    initAddMemoryToggle();
-
-    // 4. Safely present your home dashboard landing screen
-    if (typeof setActiveSection === "function") {
-      setActiveSection("home");
-    }
-  } catch (err) {
-    console.error("Critical System Boot Failure:", err);
+  } catch (globalError) {
+    console.error("Critical error during app boot sequence:", globalError);
+    showSection("auth-section");
   }
 })();
