@@ -700,313 +700,67 @@ function initAudioUI(){
   $("#audioSearchInput")?.addEventListener("input", () => renderAudioList());
 }
 
-// ---------- Notes (your existing code kept as-is) ----------
-function initNotes(){
-  const PAGES_KEY = "fv_notes_pages_v1";
-  const CURRENT_KEY = "fv_notes_current_page_v1";
+async function initNotes() {
+  const notesBox = document.getElementById('notesBox');
+  const saveNotesBtn = document.getElementById('saveNotesBtn');
+  const clearNotesBtn = document.getElementById('clearNotesBtn');
+  const saveStatus = document.getElementById('saveStatus');
 
-  const box = $("#notesBox");
-  const saveBtn = $("#saveNotesBtn");
-  const clearBtn = $("#clearNotesBtn");
-  const editBtn = $("#editNotesBtn");
+  if (!notesBox || !saveNotesBtn) return;
 
-  const pageSelect = $("#notesPageSelect");
-  const newBtn = $("#notesNewBtn");
-  const renameBtn = $("#notesRenameBtn");
-  const deleteBtn = $("#notesDeleteBtn");
-  const indexBtn = $("#notesIndexBtn");
-  const searchInput = $("#notesSearch");
-  const tagInput = $("#notesTagInput");
-  const tagList = $("#notesTagList");
-  const indexPanel = $("#notesIndexPanel");
+  // Identify who is modifying data
+  const { data: { user } } = await window.supabaseClient.auth.getUser();
+  if (!user) return;
 
-  if(!box || !pageSelect) return;
+  // 1. Fetch current note layout from Supabase
+  if (saveStatus) saveStatus.textContent = "Loading cloud notes...";
+  
+  const { data, error } = await window.supabaseClient
+    .from('notes')
+    .select('content')
+    .eq('user_id', user.id)
+    .single();
 
-  const nowISO = () => new Date().toISOString();
-
-  function loadPages(){
-    try{ return JSON.parse(localStorage.getItem(PAGES_KEY) || "[]"); }
-    catch{ return []; }
+  if (data) {
+    notesBox.innerHTML = data.content;
+    if (saveStatus) saveStatus.textContent = "";
+  } else if (error && error.code !== 'PGRST116') { // PGRST116 means no row created yet
+    console.error("Error reading cloud notes:", error);
+    if (saveStatus) saveStatus.textContent = "Error pulling cloud records.";
+  } else {
+    if (saveStatus) saveStatus.textContent = "";
   }
 
-  function savePages(pages){
-    localStorage.setItem(PAGES_KEY, JSON.stringify(pages));
-  }
+  // 2. Save note changes to Supabase on click
+  saveNotesBtn.addEventListener('click', async () => {
+    if (saveStatus) saveStatus.textContent = "Saving to cloud...";
+    const currentNotesText = notesBox.innerHTML;
 
-  function getCurrentId(){
-    return localStorage.getItem(CURRENT_KEY) || "";
-  }
+    const { error } = await window.supabaseClient
+      .from('notes')
+      .upsert({ 
+        user_id: user.id, 
+        content: currentNotesText,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id' });
 
-  function setCurrentId(id){
-    localStorage.setItem(CURRENT_KEY, id);
-  }
-
-  function makePage(){
-    const id = crypto.randomUUID();
-    const d = new Date();
-    const title = `Untitled — ${d.toISOString().slice(0,10)}`;
-    return { id, title, createdAt: nowISO(), updatedAt: nowISO(), tags: [], content: "", savedOnce: false };
-  }
-
-  function ensureStarterPage(pages){
-    if(pages.length) return pages;
-    const p = makePage();
-    pages.push(p);
-    savePages(pages);
-    setCurrentId(p.id);
-    return pages;
-  }
-
-  function currentPage(pages){
-    const id = getCurrentId();
-    return pages.find(p => p.id === id) || pages[0];
-  }
-
-  function setReadOnly(isReadOnly){
-    box.contentEditable = isReadOnly ? "false" : "true";
-    if(editBtn) editBtn.textContent = isReadOnly ? "Edit" : "Lock";
-    if(saveBtn) saveBtn.disabled = isReadOnly;
-    if(clearBtn) clearBtn.disabled = isReadOnly;
-    if(tagInput) tagInput.disabled = isReadOnly;
-  }
-
-  function updateEditVisibility(p){
-    if(!editBtn) return;
-    editBtn.style.display = p.savedOnce ? "inline-block" : "none";
-  }
-
-  function renderSelect(pages){
-    const cur = currentPage(pages);
-    pageSelect.innerHTML = pages
-      .map(p => `<option value="${p.id}">${escapeHtml(p.title)}</option>`)
-      .join("");
-    pageSelect.value = cur.id;
-  }
-
-  function renderTags(p){
-    tagList.innerHTML = (p.tags || []).map(t => `
-      <span class="notes-tag">
-        ${escapeHtml(t)}
-        <button type="button" data-tag="${escapeHtml(t)}" aria-label="Remove tag">×</button>
-      </span>
-    `).join("");
-
-    $$("#notesTagList [data-tag]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        if(box.contentEditable === "false") return;
-
-        const tag = btn.getAttribute("data-tag");
-        const pages = loadPages();
-        const cur = currentPage(pages);
-
-        cur.tags = (cur.tags || []).filter(x => x !== tag);
-        cur.updatedAt = nowISO();
-        savePages(pages);
-
-        renderTags(cur);
-      });
-    });
-  }
-
-  function openPage(p, { forceReadOnly } = {}){
-    box.innerHTML = p.content || "";
-    renderTags(p);
-    updateEditVisibility(p);
-
-    if(forceReadOnly === true){
-      setReadOnly(true);
-    } else if(forceReadOnly === false){
-      setReadOnly(false);
+    if (error) {
+      console.error("Cloud saving failed:", error);
+      if (saveStatus) saveStatus.textContent = "❌ Sync failed.";
     } else {
-      setReadOnly(p.savedOnce ? true : false);
+      if (saveStatus) saveStatus.textContent = "✨ Saved successfully!";
+      setTimeout(() => { if (saveStatus) saveStatus.textContent = ""; }, 3000);
     }
-  }
+  });
 
-  function saveNow({ markSavedOnce } = {}){
-    const pages = loadPages();
-    const p = currentPage(pages);
-
-    p.content = box.innerHTML;
-    p.updatedAt = nowISO();
-
-    if(markSavedOnce) p.savedOnce = true;
-
-    savePages(pages);
-    updateEditVisibility(p);
-  }
-
-  function showIndex(pages, query=""){
-    const q = (query || "").trim().toLowerCase();
-
-    const filtered = pages.filter(p => {
-      if(!q) return true;
-      const inTitle = (p.title || "").toLowerCase().includes(q);
-      const inTags  = (p.tags || []).some(t => (t || "").toLowerCase().includes(q));
-      const inBody  = (p.content || "").toLowerCase().includes(q);
-      return inTitle || inTags || inBody;
-    });
-
-    indexPanel.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-        <div style="font-weight:800; color:rgba(0,0,0,.72);">Index</div>
-        <button type="button" class="ghost" id="closeIndexBtn">Close</button>
-      </div>
-
-      <div style="margin-top:12px;">
-        ${filtered.map(p => `
-          <div class="index-row" data-open-page="${p.id}">
-            <div class="index-row-title">${escapeHtml(p.title)}</div>
-            <div class="index-row-date">${escapeHtml((p.updatedAt || p.createdAt || "").slice(0,10))}</div>
-          </div>
-        `).join("") || `<div class="muted small">No pages found.</div>`}
-      </div>
-    `;
-
-    indexPanel.style.display = "block";
-
-    $("#closeIndexBtn")?.addEventListener("click", () => {
-      indexPanel.style.display = "none";
-    });
-
-    $$("#notesIndexPanel [data-open-page]").forEach(row => {
-      row.addEventListener("click", () => {
-        const id = row.getAttribute("data-open-page");
-        setCurrentId(id);
-
-        indexPanel.style.display = "none";
-
-        const latest = ensureStarterPage(loadPages());
-        renderSelect(latest);
-        const p = currentPage(latest);
-
-        openPage(p, { forceReadOnly: p.savedOnce ? true : false });
-      });
+  // 3. Clear action clear state
+  if (clearNotesBtn) {
+    clearNotesBtn.addEventListener('click', () => {
+      if (confirm("Clear editing dashboard? (This won't erase cloud data unless you click Save)")) {
+        notesBox.innerHTML = "";
+      }
     });
   }
-
-  // ----- init state -----
-  let pages = ensureStarterPage(loadPages());
-  const cur = currentPage(pages);
-  setCurrentId(cur.id);
-  renderSelect(pages);
-  openPage(cur);
-
-  // ----- events -----
-  pageSelect.addEventListener("change", () => {
-    if(box.contentEditable !== "false"){
-      saveNow();
-    }
-    setCurrentId(pageSelect.value);
-    pages = ensureStarterPage(loadPages());
-    const p = currentPage(pages);
-    openPage(p, { forceReadOnly: p.savedOnce ? true : false });
-  });
-
-  let debounce = null;
-  box.addEventListener("input", () => {
-    if(box.contentEditable === "false") return;
-    clearTimeout(debounce);
-    debounce = setTimeout(() => saveNow(), 350);
-  });
-
-  saveBtn?.addEventListener("click", () => {
-    const pages = loadPages();
-    const p = currentPage(pages);
-    saveNow({ markSavedOnce: true });
-    updateEditVisibility(p);
-  });
-
-  clearBtn?.addEventListener("click", () => {
-    if(box.contentEditable === "false") return;
-
-    const pages = loadPages();
-    const p = currentPage(pages);
-    p.content = "";
-    p.updatedAt = nowISO();
-    savePages(pages);
-
-    box.innerHTML = "";
-  });
-
-  newBtn.addEventListener("click", () => {
-    const pages = loadPages();
-    const p = makePage();
-
-    pages.unshift(p);
-    savePages(pages);
-    setCurrentId(p.id);
-
-    renderSelect(pages);
-    openPage(p, { forceReadOnly: false });
-
-    box.focus();
-  });
-
-  renameBtn.addEventListener("click", () => {
-    const pages = loadPages();
-    const p = currentPage(pages);
-
-    const name = prompt("Rename this page:", p.title);
-    if(!name) return;
-
-    p.title = name.trim();
-    p.updatedAt = nowISO();
-    savePages(pages);
-
-    renderSelect(pages);
-  });
-
-  deleteBtn.addEventListener("click", () => {
-    const pages = loadPages();
-    const p = currentPage(pages);
-
-    const ok = confirm(`Delete "${p.title}"? This cannot be undone.`);
-    if(!ok) return;
-
-    const left = pages.filter(x => x.id !== p.id);
-    const ensured = ensureStarterPage(left);
-
-    savePages(ensured);
-    setCurrentId(ensured[0].id);
-
-    renderSelect(ensured);
-    openPage(ensured[0]);
-  });
-
-  editBtn?.addEventListener("click", () => {
-    const isCurrentlyLocked = box.contentEditable === "false";
-    setReadOnly(!isCurrentlyLocked);
-    if(isCurrentlyLocked) box.focus();
-  });
-
-  tagInput.addEventListener("keydown", (e) => {
-    if(e.key !== "Enter") return;
-    e.preventDefault();
-    if(box.contentEditable === "false") return;
-
-    const t = tagInput.value.trim();
-    if(!t) return;
-
-    const pages = loadPages();
-    const p = currentPage(pages);
-
-    p.tags = Array.from(new Set([...(p.tags || []), t]));
-    p.updatedAt = nowISO();
-    savePages(pages);
-
-    tagInput.value = "";
-    renderTags(p);
-  });
-
-  searchInput.addEventListener("input", () => {
-    const pages = ensureStarterPage(loadPages());
-    showIndex(pages, searchInput.value);
-  });
-
-  indexBtn.addEventListener("click", () => {
-    const pages = ensureStarterPage(loadPages());
-    showIndex(pages, searchInput.value);
-  });
 }
 
 // ---------- Add memory (stores blobs + meta so gallery/audio can list) ----------
