@@ -231,13 +231,16 @@ function initThemeToggle() {
   });
 }
 function setActiveSection(id){
-  $$(".section").forEach(s => s.classList.remove("active"));
+  // 1. Clear active highlights from all nav buttons, then highlight the current one
   $$(".nav-btn").forEach(b => b.classList.remove("active"));
-  $("#" + id)?.classList.add("active");
   $(`.nav-btn[data-section="${id}"]`)?.classList.add("active");
+  
+  // 2. Use the robust showSection tool to handle explicit inline display switching
+  showSection(id);
+  
+  // 3. Smooth scroll back to the top of the newly revealed section
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-
 function escapeHtml(str){
   return String(str)
     .replaceAll("&", "&amp;")
@@ -1138,6 +1141,7 @@ function initAuth() {
   });
 
   // Handle Form Submission
+// Handle Form Submission inside initAuth()
   authForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!window.supabaseClient) {
@@ -1164,7 +1168,13 @@ function initAuth() {
         statusDiv.textContent = `Login Failed: ${error.message}`;
       } else {
         statusDiv.textContent = "Logged in successfully!";
-        checkUserSession(); // Update UI display visibility
+        
+        // Securely evaluate session data state
+        const loggedIn = await checkUserSession(); 
+        if (loggedIn) {
+          // REDIRECT IMMEDIATELY: Take the user directly to their dashboard home
+          setActiveSection("home");
+        }
       }
     }
   });
@@ -1204,7 +1214,6 @@ async function checkUserSession() {
     return false; // No session active
   }
 }
-
 // Utility function to cleanly handle switching between panels
 function showSection(sectionId) {
   const sections = document.querySelectorAll(".section");
