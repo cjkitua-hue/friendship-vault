@@ -812,21 +812,25 @@ async function initNotes() {
     }
   }
 
-  async function pushNotebookSync() {
+ async function pushNotebookSync() {
     saveActivePageState();
     localStorage.setItem("fv_notes_pages_v1", JSON.stringify(localPages));
     if (saveStatus) saveStatus.textContent = "Syncing notebooks to cloud...";
 
-    // Convert local objects to exact database row columns
-    const rowsToUpsert = localPages.map(page => ({
-      id: page.id,
-      user_id: user.id,
-      title: page.title,
-      content: page.content,
-      tags: JSON.stringify(page.tags || []),
-      updated_at: page.updatedAt || new Date().toISOString()
-    }));
-
+    // 1. SAFEGUARD: Ensure every note has an ID and required text before syncing
+    const rowsToUpsert = localPages.map(page => {
+      if (!page.id) {
+        page.id = 'p_' + Math.random().toString(36).substr(2, 9); // Fallback ID
+      }
+      return {
+        id: page.id,
+        user_id: user.id,
+        title: page.title || "Untitled Note",
+        content: page.content || "",
+        tags: JSON.stringify(page.tags || []),
+        updated_at: page.updatedAt || new Date().toISOString()
+      };
+    });
     if (rowsToUpsert.length > 0) {
       const { error } = await window.supabaseClient
         .from('notes')
@@ -838,7 +842,6 @@ async function initNotes() {
         return;
       }
     }
-    
     if (saveStatus) saveStatus.textContent = "✨ Saved successfully!";
     setTimeout(() => { if (saveStatus) saveStatus.textContent = ""; }, 3000);
   }
