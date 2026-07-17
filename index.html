@@ -16,14 +16,41 @@
     </div>
   </div>
 
+  <header class="topbar">
+  <!-- ... logo ... -->
   <nav class="nav" id="main-nav" style="display: none;">
     <button class="nav-btn" data-section="home">Home</button>
     <button class="nav-btn" data-section="memories">Memories</button>
     <button class="nav-btn" data-section="gallery">Gallery</button>
     <button class="nav-btn" data-section="audio">Audio</button>
     <button class="nav-btn" data-section="notes">Notes</button>
-    <button class="nav-btn" id="themeToggle">🌙 Dark Mode</button>	
+    <!-- Removed 'nav-btn' class below -->
+    <button id="themeToggle" style="background:none; border:none; color:var(--text); cursor:pointer;">🌙 Dark Mode</button>	
   </nav>
+</header>
+
+<main class="container">
+  <section id="auth-section" class="section card" style="max-width: 450px; margin: 80px auto; display: block;">
+    <h2 id="auth-title">Welcome to The Vault</h2>
+    <p class="muted small" id="auth-subtitle">Sign in to sync your personal cloud memories.</p>
+    
+    <form id="auth-form">
+      <div style="margin-bottom: 15px;">
+        <label for="auth-email" class="small" style="display:block; margin-bottom:5px;">Email Address</label>
+        <input type="email" id="auth-email" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--stroke); background:var(--panel2); color:var(--text);" placeholder="name@example.com">
+      </div>
+      
+      <div style="margin-bottom: 20px;">
+        <label for="auth-password" class="small" style="display:block; margin-bottom:5px;">Password</label>
+        <input type="password" id="auth-password" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--stroke); background:var(--panel2); color:var(--text);" placeholder="••••••••">
+      </div>
+
+      <button type="submit" id="auth-primary-btn" class="primary" style="width:100%; padding:12px; margin-bottom:10px;">Sign In</button>
+      <button type="button" id="auth-toggle-btn" class="ghost small" style="width:100%;">Don't have an account? Sign Up</button>
+    </form>
+    <div id="auth-status" class="muted small" style="text-align:center; margin-top:10px; color: var(--olive);"></div>
+  </section>
+
 </header>
 
 <main class="container">
