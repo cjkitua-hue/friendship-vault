@@ -710,50 +710,45 @@ async function initNotes() {
 
   if (!notesBox) return;
 
-  // 1. SMART ELEMENT FINDERS (Finds your toolbar buttons by text contents dynamically)
-  const allSelects = Array.from(document.querySelectorAll('select'));
-  const pageSelect = allSelects.find(s => s.id === 'pageSelect' || s.parentNode.textContent.includes('Page')) || document.querySelector('.section select');
+  // 1. CLEAN ELEMENT FINDERS (Using explicit IDs)
+  const pageSelect = document.getElementById('notesPageSelect');
+  const newBtn = document.getElementById('notesNewBtn');
+  const renameBtn = document.getElementById('notesRenameBtn');
+  const deleteBtn = document.getElementById('notesDeleteBtn');
+  const indexBtn = document.getElementById('notesIndexBtn');
+  const searchInput = document.getElementById('notesSearch');
+  const tagInput = document.getElementById('notesTagInput');
 
-  const allButtons = Array.from(document.querySelectorAll('button'));
-  const newBtn = allButtons.find(b => b.textContent.trim().includes('+ New'));
-  const renameBtn = allButtons.find(b => b.textContent.trim().includes('Rename'));
-  const deleteBtn = allButtons.find(b => b.textContent.trim().includes('Delete'));
-  const indexBtn = allButtons.find(b => b.textContent.trim().includes('Index'));
-
-  const searchInput = document.querySelector('input[placeholder*="Search all pages"]');
-  const tagInput = document.querySelector('input[placeholder*="Add tag"]');
-
-  // 2. APP STATE TRACKERS
   let localPages = [];
   let currentPageId = null;
 
-  // Identify who is modifying data
   const { data: { user } } = await window.supabaseClient.auth.getUser();
   if (!user) return;
 
   if (saveStatus) saveStatus.textContent = "Loading cloud records...";
 
-  // 3. SECURE RECOVERY LAYER: Fetch and parse notebook state
+  // 3. SECURE RECOVERY LAYER: Fetch multiple rows instead of one giant string
   let cloudLoaded = false;
   try {
     const { data, error } = await window.supabaseClient
       .from('notes')
-      .select('content')
-      .eq('user_id', user.id)
-      .maybeSingle();
+      .select('*')
+      .eq('user_id', user.id);
 
-    if (data && data.content) {
-      const parsed = JSON.parse(data.content);
-      if (Array.isArray(parsed)) {
-        localPages = parsed;
-        cloudLoaded = true;
-      }
+    if (data && data.length > 0) {
+      localPages = data.map(row => ({
+        id: row.id,
+        title: row.title,
+        content: row.content,
+        tags: typeof row.tags === 'string' ? JSON.parse(row.tags) : (row.tags || []),
+        updatedAt: row.updated_at
+      }));
+      cloudLoaded = true;
     }
   } catch (e) {
-    console.log("Parsing cloud index failed. Falling back to local device storage.");
+    console.log("Fetching cloud notes failed. Falling back to local device storage.", e);
   }
 
-  // If cloud has no record, pull right from where your backup system extracted it!
   if (!cloudLoaded) {
     const localStored = localStorage.getItem("fv_notes_pages_v1");
     if (localStored) {
@@ -761,12 +756,11 @@ async function initNotes() {
     }
   }
 
-  // Sane default fallback if notebook is entirely empty
   if (!Array.isArray(localPages) || localPages.length === 0) {
-    localPages = [{ id: 'default', title: 'My First Note', content: notesBox.innerHTML || 'Welcome to your vault notes!', tags: [] }];
+    localPages = [{ id: crypto.randomUUID ? crypto.randomUUID() : 'p_' + Date.now(), title: 'My First Note', content: notesBox.innerHTML || 'Welcome to your vault notes!', tags: [] }];
   }
 
-  // 4. CORE ENGINE CORE LOGICS
+  // 4. CORE ENGINE LOGICS
   function renderPageList(filterQuery = "") {
     if (!pageSelect) return;
     pageSelect.innerHTML = "";
@@ -781,15 +775,15 @@ async function initNotes() {
 
     filtered.forEach(p => {
       const opt = document.createElement('option');
-      opt.value = p.id || p.title;
+      opt.value = p.id;
       opt.textContent = p.title + (p.tags && p.tags.length ? ` [${p.tags.join(', ')}]` : '');
       pageSelect.appendChild(opt);
     });
 
-    if (currentPageId && localPages.some(p => (p.id || p.title) === currentPageId)) {
+    if (currentPageId && localPages.some(p => p.id === currentPageId)) {
       pageSelect.value = currentPageId;
     } else if (filtered.length > 0) {
-      currentPageId = filtered[0].id || filtered[0].title;
+      currentPageId = filtered[0].id;
       pageSelect.value = currentPageId;
     } else {
       currentPageId = null;
@@ -803,7 +797,7 @@ async function initNotes() {
       notesBox.innerHTML = "";
       return;
     }
-    const page = localPages.find(p => (p.id || p.title) === currentPageId);
+    const page = localPages.find(p => p.id === currentPageId);
     if (page) {
       notesBox.innerHTML = page.content || "";
     }
@@ -811,7 +805,7 @@ async function initNotes() {
 
   function saveActivePageState() {
     if (!currentPageId) return;
-    const page = localPages.find(p => (p.id || p.title) === currentPageId);
+    const page = localPages.find(p => p.id === currentPageId);
     if (page) {
       page.content = notesBox.innerHTML;
       page.updatedAt = new Date().toISOString();
@@ -820,30 +814,36 @@ async function initNotes() {
 
   async function pushNotebookSync() {
     saveActivePageState();
-
-    // Commit to localStorage for local fast backup
     localStorage.setItem("fv_notes_pages_v1", JSON.stringify(localPages));
-
     if (saveStatus) saveStatus.textContent = "Syncing notebooks to cloud...";
 
-    const { error } = await window.supabaseClient
-      .from('notes')
-      .upsert({
-        user_id: user.id,
-        content: JSON.stringify(localPages),
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'user_id' });
+    // Convert local objects to exact database row columns
+    const rowsToUpsert = localPages.map(page => ({
+      id: page.id,
+      user_id: user.id,
+      title: page.title,
+      content: page.content,
+      tags: JSON.stringify(page.tags || []),
+      updated_at: page.updatedAt || new Date().toISOString()
+    }));
 
-    if (error) {
-      console.error("Cloud syncing failed:", error);
-      if (saveStatus) saveStatus.textContent = "❌ Sync failed.";
-    } else {
-      if (saveStatus) saveStatus.textContent = "✨ Saved successfully!";
-      setTimeout(() => { if (saveStatus) saveStatus.textContent = ""; }, 3000);
+    if (rowsToUpsert.length > 0) {
+      const { error } = await window.supabaseClient
+        .from('notes')
+        .upsert(rowsToUpsert, { onConflict: 'id' });
+
+      if (error) {
+        console.error("Cloud syncing failed:", error);
+        if (saveStatus) saveStatus.textContent = "❌ Sync failed.";
+        return;
+      }
     }
+    
+    if (saveStatus) saveStatus.textContent = "✨ Saved successfully!";
+    setTimeout(() => { if (saveStatus) saveStatus.textContent = ""; }, 3000);
   }
 
-  // 5. EVENT HANDLERS FOR TOOLBAR CONTROLS
+  // 5. EVENT HANDLERS
   pageSelect?.addEventListener('change', (e) => {
     saveActivePageState();
     currentPageId = e.target.value;
@@ -871,7 +871,7 @@ async function initNotes() {
 
   renameBtn?.addEventListener('click', () => {
     if (!currentPageId) return;
-    const page = localPages.find(p => (p.id || p.title) === currentPageId);
+    const page = localPages.find(p => p.id === currentPageId);
     if (!page) return;
 
     const newTitle = prompt("Enter new title for this page:", page.title);
@@ -882,18 +882,23 @@ async function initNotes() {
     pushNotebookSync();
   });
 
-  deleteBtn?.addEventListener('click', () => {
+  deleteBtn?.addEventListener('click', async () => {
     if (!currentPageId) return;
-    const page = localPages.find(p => (p.id || p.title) === currentPageId);
+    const page = localPages.find(p => p.id === currentPageId);
     if (!page) return;
 
     if (!confirm(`Are you sure you want to completely delete "${page.title}"?`)) return;
 
-    localPages = localPages.filter(p => (p.id || p.title) !== currentPageId);
-    currentPageId = localPages.length > 0 ? (localPages[0].id || localPages[0].title) : null;
+    // Delete the specific row from Supabase
+    if (window.supabaseClient) {
+      await window.supabaseClient.from('notes').delete().eq('id', page.id);
+    }
+
+    localPages = localPages.filter(p => p.id !== currentPageId);
+    currentPageId = localPages.length > 0 ? localPages[0].id : null;
 
     renderPageList();
-    pushNotebookSync();
+    pushNotebookSync(); // Sync the remaining pages
   });
 
   indexBtn?.addEventListener('click', () => {
@@ -912,7 +917,7 @@ async function initNotes() {
       const tagValue = tagInput.value.trim();
       if (!tagValue) return;
 
-      const page = localPages.find(p => (p.id || p.title) === currentPageId);
+      const page = localPages.find(p => p.id === currentPageId);
       if (page) {
         if (!page.tags) page.tags = [];
         if (!page.tags.includes(tagValue)) {
@@ -924,11 +929,7 @@ async function initNotes() {
       }
     }
   });
-
-  if (saveNotesBtn) {
-    saveNotesBtn.addEventListener('click', pushNotebookSync);
-  }
-
+  if (saveNotesBtn) saveNotesBtn.addEventListener('click', pushNotebookSync);
   // Start initialization
   if (saveStatus) saveStatus.textContent = "";
   renderPageList();
