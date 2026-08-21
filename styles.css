@@ -1161,8 +1161,8 @@ body.dark-theme #notes .textarea::placeholder {
 
 #notesBox {
   width: 100%;
-  min-height: 560px;
-  height: 560px;
+  min-height: 960px;
+  height: 1000px;
 
   box-sizing: border-box;
 
@@ -1187,7 +1187,7 @@ body.dark-theme #notes .textarea::placeholder {
 /* Give the editor more room on larger screens */
 @media (min-width: 1200px) {
   #notesBox {
-    min-height: 700px;
+    min-height: 1000px;
     height: 1000px;
   }
 }
