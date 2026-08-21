@@ -1156,3 +1156,48 @@ body.dark-theme #notes .textarea::placeholder {
   color: rgba(191, 154, 84, 0.45) !important;
   text-shadow: none;
 }
+
+/* ---------- Notes Writing Area ---------- */
+
+#notesBox {
+  width: 100%;
+  min-height: 560px;
+  height: 560px;
+
+  box-sizing: border-box;
+
+  padding: 28px;
+  margin-top: 10px;
+
+  overflow-y: auto;
+
+  border-radius: 16px;
+
+  /* Keep your existing visual styling if already defined */
+  line-height: 1.7;
+  font-size: 17px;
+
+  outline: none;
+
+  /* Makes the writing area feel like a proper editor */
+  white-space: normal;
+  word-wrap: break-word;
+}
+
+/* Give the editor more room on larger screens */
+@media (min-width: 1200px) {
+  #notesBox {
+    min-height: 600px;
+    height: 600px;
+  }
+}
+
+/* On smaller screens, don't make the editor ridiculously tall */
+@media (max-width: 700px) {
+  #notesBox {
+    min-height: 420px;
+    height: 420px;
+    padding: 20px;
+    font-size: 16px;
+  }
+}
