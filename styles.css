@@ -1187,8 +1187,8 @@ body.dark-theme #notes .textarea::placeholder {
 /* Give the editor more room on larger screens */
 @media (min-width: 1200px) {
   #notesBox {
-    min-height: 600px;
-    height: 600px;
+    min-height: 700px;
+    height: 1000px;
   }
 }
 
