@@ -760,8 +760,12 @@ html, body{
 
 /* keep notes comfy to read */
 #notes .textarea{
-  line-height: 1.8;
-  padding: 14px 14px;
+  height: 300px;
+  min-height: 300px;
+  max-height: 300px;
+  overflow-y: auto;
+  resize: none;
+}
 }
 
 /* --- Index panel (catalog) --- */
