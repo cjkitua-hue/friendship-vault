@@ -7,7 +7,8 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 
-<body> <header class="topbar">
+<body>
+<header class="topbar">
   <div class="brand">
     <div class="logo" aria-hidden="true">MV</div>
     <div>
@@ -16,8 +17,6 @@
     </div>
   </div>
 
-  <header class="topbar">
-  <!-- ... logo ... -->
   <nav class="nav" id="main-nav" style="display: none;">
     <button class="nav-btn" data-section="home">Home</button>
     <button class="nav-btn" data-section="memories">Memories</button>
@@ -25,35 +24,13 @@
     <button class="nav-btn" data-section="audio">Audio</button>
     <button class="nav-btn" data-section="notes">Notes</button>
     <!-- Removed 'nav-btn' class below -->
-    <button id="themeToggle" style="background:none; border:none; color:var(--text); cursor:pointer;">🌙 Dark Mode</button>	
+    <button id="themeToggle" style="background:none; border:none; color:inherit; cursor:pointer;">🌙 Dark Mode</button>
+    <button id="signOutBtn" class="nav-btn" type="button">Sign out</button>
   </nav>
 </header>
 
 <main class="container">
-  <section id="auth-section" class="section card" style="max-width: 450px; margin: 80px auto; display: block;">
-    <h2 id="auth-title">Welcome to The Vault</h2>
-    <p class="muted small" id="auth-subtitle">Sign in to sync your personal cloud memories.</p>
-    
-    <form id="auth-form">
-      <div style="margin-bottom: 15px;">
-        <label for="auth-email" class="small" style="display:block; margin-bottom:5px;">Email Address</label>
-        <input type="email" id="auth-email" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--stroke); background:var(--panel2); color:var(--text);" placeholder="name@example.com">
-      </div>
-      
-      <div style="margin-bottom: 20px;">
-        <label for="auth-password" class="small" style="display:block; margin-bottom:5px;">Password</label>
-        <input type="password" id="auth-password" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--stroke); background:var(--panel2); color:var(--text);" placeholder="••••••••">
-      </div>
-
-      <button type="submit" id="auth-primary-btn" class="primary" style="width:100%; padding:12px; margin-bottom:10px;">Sign In</button>
-      <button type="button" id="auth-toggle-btn" class="ghost small" style="width:100%;">Don't have an account? Sign Up</button>
-    </form>
-    <div id="auth-status" class="muted small" style="text-align:center; margin-top:10px; color: var(--olive);"></div>
-  </section>
-
-</header>
-
-<main class="container">
+  <div id="syncBanner" class="card sync-banner" role="status" hidden></div>
 
   <section id="auth-section" class="section card" style="max-width: 450px; margin: 80px auto; display: block;">
     <h2 id="auth-title">Welcome to The Vault</h2>
@@ -62,12 +39,12 @@
     <form id="auth-form">
       <div style="margin-bottom: 15px;">
         <label for="auth-email" class="small" style="display:block; margin-bottom:5px;">Email Address</label>
-        <input type="email" id="auth-email" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--stroke); background:var(--panel2); color:var(--text);" placeholder="name@example.com">
+        <input type="email" id="auth-email" autocomplete="email" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--stroke); background:var(--panel2); color:var(--text);" placeholder="name@example.com">
       </div>
       
       <div style="margin-bottom: 20px;">
         <label for="auth-password" class="small" style="display:block; margin-bottom:5px;">Password</label>
-        <input type="password" id="auth-password" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--stroke); background:var(--panel2); color:var(--text);" placeholder="••••••••">
+        <input type="password" id="auth-password" autocomplete="current-password" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--stroke); background:var(--panel2); color:var(--text);" placeholder="••••••••">
       </div>
 
       <button type="submit" id="auth-primary-btn" class="primary" style="width:100%; padding:12px; margin-bottom:10px;">Sign In</button>
@@ -76,11 +53,6 @@
     <div id="auth-status" class="muted small" style="text-align:center; margin-top:10px; color: var(--olive);"></div>
   </section>
 
-  <section id="home" class="section" style="display: none;">
-    </section>
-
-</main>
-  <main class="container">
     <!-- HOME -->
 <section id="home" class="section">
     <div class="hero card">
@@ -138,11 +110,11 @@
       <div class="section-head">
         <h2>Timeline</h2>
         <div class="filters">
-          <input id="searchInput" class="input" placeholder="Search memories (title, story, tags)..." />
-          <select id="tagSelect" class="select">
+          <input id="searchInput" class="input" placeholder="Search memories (title, story, tags)..." aria-label="Search memories" />
+          <select id="tagSelect" class="select" aria-label="Filter by tag">
             <option value="">All tags</option>
           </select>
-          <select id="sortSelect" class="select">
+          <select id="sortSelect" class="select" aria-label="Sort order">
             <option value="desc">Newest first</option>
             <option value="asc">Oldest first</option>
           </select>
@@ -160,12 +132,12 @@
 	<!-- Collapsible Body -->
   	<div id="addMemoryBody" class="add-body">
 
-    	  <h3 style="margin-top:16px;">Add a memory</h3>
+    	  <h3 id="addMemoryHeading" style="margin-top:16px;">Add a memory</h3>
 
    	  <div class="filters">
-   	    <input id="newDate" class="input" placeholder="Date (YYYY-MM-DD)" />
- 	    <input id="newTitle" class="input" placeholder="Title" />
-	    <input id="newTags" class="input" placeholder="Tags (comma separated)" />
+   	    <input id="newDate" class="input" placeholder="Date (YYYY-MM-DD)" aria-label="Date" />
+ 	    <input id="newTitle" class="input" placeholder="Title" aria-label="Title" />
+	    <input id="newTags" class="input" placeholder="Tags (comma separated)" aria-label="Tags" />
   	  </div>
 	  <div id="unlockDateWrapper" style="display: none; margin-top: 10px;">
       	<label style="display:block; font-size: 12px; color: var(--muted); margin-bottom: 4px;">Unlock Date (Stay hidden until this day):</label>
@@ -173,17 +145,18 @@
       </div>
 
    	  <div style="margin-top:10px;">
-  	    <textarea id="newStory" class="textarea" placeholder="Write the story..."></textarea>
+  	    <textarea id="newStory" class="textarea" placeholder="Write the story..." aria-label="Story"></textarea>
   	  </div>
 
    	  <div class="filters" style="margin-top:10px;">
    	    <input id="newMedia" class="input" type="file" multiple
     	      accept="image/*,audio/*,video/*" />
   	    <button class="primary" id="addMemoryBtn">Add</button>
+	    <button class="ghost" id="cancelEditBtn" type="button" hidden>Cancel edit</button>
  	    <button class="ghost" id="exportBtn">Export backup (JSON)</button>
  	    <input id="importFile" class="input" type="file" accept="application/json" />
   	    <button class="ghost" id="importBtn">Import backup</button>
- 	    <div id="addStatus" class="muted small"></div>
+ 	    <div id="addStatus" class="muted small" role="status"></div>
  	  </div>
 
 	</div>
@@ -191,7 +164,7 @@
       </div>
 
   	<p class="muted small" style="margin-top:10px;">
-   	 Saves on this browser/device only (like a private local app). Use Export for backups.
+   	 Saved to your account and available on any device you sign in to. Use Export for backups.
   	</p>
        </div>
       <div id="memoriesList" class="cards"></div>
@@ -217,7 +190,7 @@
         <option value="standalone">Standalone</option>
       </select>
 
-      <input id="gallerySearchInput" class="input" placeholder="Search media (title, tags)..." />
+      <input id="gallerySearchInput" class="input" placeholder="Search media (title, tags)..." aria-label="Search media" />
       <div id="galleryStatus" class="muted small"></div>
     </div>
 
@@ -241,13 +214,14 @@
     <div class="filters">
       <button class="primary" id="audioAddBtn" type="button">+ Add audio</button>
       <input id="audioFileInput" class="input" type="file" multiple accept="audio/*" hidden />
+      <button class="primary" id="audioRecordBtn" type="button" aria-pressed="false">🎙 Record voice</button>
 
-      <input id="audioSearchInput" class="input" placeholder="Search audio (title, tags)..." />
+      <input id="audioSearchInput" class="input" placeholder="Search audio (title, tags)..." aria-label="Search audio" />
       <div id="audioStatus" class="muted small"></div>
     </div>
 
     <p class="muted small" style="margin-top:8px;">
-      Audio uploads save on this device (IndexedDB). Later we can add recording too.
+      Audio uploads and voice recordings are saved to your account.
     </p>
   </div>
 
@@ -264,7 +238,7 @@
 <section id="notes" class="section">
   <div class="section-head">
     <h2>Private Notes</h2>
-    <p class="muted">These save only in your browser on this device.</p>
+    <p class="muted">Saved to your account. Save &amp; Lock protects a page; Edit unlocks it.</p>
   </div>
 
   <div class="card">
@@ -273,7 +247,7 @@
     <div class="notes-controls">
 
       <div class="notes-row">
-        <label class="notes-label">Page</label>
+        <label class="notes-label" for="notesPageSelect">Page</label>
 
         <select id="notesPageSelect" class="select"></select>
 
@@ -285,8 +259,8 @@
       </div>
 
       <div class="notes-row">
-        <input id="notesSearch" class="input" placeholder="Search all pages (title, tags, text)..." />
-        <input id="notesTagInput" class="input" placeholder="Add tag and press Enter…" />
+        <input id="notesSearch" class="input" placeholder="Search all pages (title, tags, text)..." aria-label="Search notes" />
+        <input id="notesTagInput" class="input" placeholder="Add tag and press Enter…" aria-label="Add tag" />
       </div>
 
       <div id="notesTagList" class="notes-tags"></div>
@@ -305,12 +279,12 @@
       <button type="button" class="ghost small-tool-btn" onmousedown="event.preventDefault();" onclick="document.execCommand('insertOrderedList', false, null)">1. List</button>
     </div>
 
-    <div id="notesBox" contenteditable="true" class="textarea" data-placeholder="Write your thoughts…"></div>
+    <div id="notesBox" contenteditable="true" class="textarea" data-placeholder="Write your thoughts…" role="textbox" aria-multiline="true" aria-label="Note text"></div>
     <div class="note-row">
       <button class="ghost" id="editNotesBtn" type="button">Edit</button>
-      <button class="primary" id="saveNotesBtn">Save</button>
+      <button class="primary" id="saveNotesBtn" type="button">Save &amp; Lock</button>
       <button class="ghost" id="clearNotesBtn">Clear</button>
-      <div id="saveStatus" class="muted small"></div>
+      <div id="saveStatus" class="muted small" role="status"></div>
     </div>
 
   </div>
