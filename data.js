@@ -20,15 +20,45 @@ const AUDIO_FILE = "assets/audio/The Road That Knows My Name.mp3"; // change or 
 
 const MEMORIES = [
   {
-    date: "2026-02-01",
-    title: "Healing With Laughter",
-    story: "We were both trying to be serious and failed spectacularly. The kind of laughter that resets your nervous system.",
-    tags: ["laughter", "chaos", "classic"]
-  },
-  {
     date: "2026-03-03",
-    title: "The day I made this space",
-    story: "It feels empowering and good that I can share my days and life here, privately without worrying about giving too much to people I don't know in social media, and sharing less of myself in the name of privacy. I like that here I can record my life and experiences for myself and whoever I'll share this with.",
+    title: "🥳A life worth remembering🥂🥂",
+    story: "Well, hello there! And welcome to MyVault. ❤️
+
+I'm rather glad you made it here.
+Life has a funny way of moving on before we've had the chance to properly appreciate it. Conversations fade, little details disappear, photographs get buried somewhere in our galleries, and sometimes we forget how much we've actually lived.
+There are entire worlds hidden in the little details of an ordinary life. A conversation that stayed with you, a place you once visited, a season you survived, a person who made you laugh, or a thought that changed the way you see things. 
+Most of these things will never make it into history books. Some won't even make it into your long-term memory. And let's be honest, your brain has probably misplaced a few things already. 😂
+But they happened. They mattered. They were yours.
+That's where this little space comes in.
+MyVault is your personal corner of the internet to collect, preserve and revisit the moments that make up your life. Think of it as a home for the things you'd rather not leave to the unreliable mercy of human memory.
+Here's a little tour of your new home:
+MEMORIES
+Tell your stories. Record the funny, beautiful, ordinary, ridiculous and unforgettable moments. Give them dates, titles and tags. Future you might appreciate knowing why that seemingly insignificant Tuesday was actually quite memorable.
+
+GALLERY
+Keep your photographs and videos together. The people, places, adventures, celebrations and even the questionable hairstyles you'd rather not forget.
+
+AUDIO
+Preserve voices, conversations, little recordings and sounds that photographs simply cannot capture. Sometimes hearing a familiar voice is worth a thousand pictures.
+
+NOTES
+A home for your thoughts, ideas, reflections, random observations and those brilliant midnight revelations you absolutely must remember the following morning.
+
+A FEW FRIENDLY SUGGESTIONS
+- Don't wait for extraordinary occasions to document your life.
+- Give your memories meaningful titles and dates.
+- Use tags to make things easier to find.
+- Attach photographs, videos and recordings whenever they add to your stories.
+- Explore the different sections and make use of everything available.
+- Don't feel pressured to document everything. Some moments deserve entire paragraphs; others deserve a single photograph.
+Most importantly, don't turn this into another chore. You're not here to maintain a perfect archive, compete with anyone or prove that you're living an interesting life.
+You're here to preserve a life.
+One day, you might open something you recorded years ago and find yourself smiling at a person you almost forgot you used to be. You might rediscover a thought, remember a voice or realise just how far you've come.
+And wouldn't that be lovely?
+So, make yourself comfortable. Explore, write, record, collect and occasionally come back to see what past you has been up to.
+Here's to the memories you'll make, the ones you'll keep, and the ones you'll be rather grateful you didn't forget.
+
+Welcome home, you. 🥂❤️",
     tags: ["peace", "comfort", "ecstasy"]
   }
 ];
