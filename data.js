@@ -18,15 +18,15 @@ const QUOTES = [
 
 const AUDIO_FILE = "assets/audio/The Road That Knows My Name.mp3"; // change or leave empty ""
 
-const MEMORIES = [
-  {
-    date: "2026-03-03",
-    title: "🥳A life worth remembering🥂🥂",
-    story: "Well, hello there! And welcome to MyVault. ❤️
-
+// The first memory every account receives. It is saved once, dated the day the account was
+// registered, and is read-only. Editing this text only affects accounts that don't have it yet.
+const WELCOME_MEMORY = {
+  title: "A Life worth remembering",
+  tags: ["welcome", "getting-started", "myvault"],
+  story: `Well, hello there! And welcome to MyVault. ❤️
 I'm rather glad you made it here.
 Life has a funny way of moving on before we've had the chance to properly appreciate it. Conversations fade, little details disappear, photographs get buried somewhere in our galleries, and sometimes we forget how much we've actually lived.
-There are entire worlds hidden in the little details of an ordinary life. A conversation that stayed with you, a place you once visited, a season you survived, a person who made you laugh, or a thought that changed the way you see things. 
+There are entire worlds hidden in the little details of an ordinary life. A conversation that stayed with you, a place you once visited, a season you survived, a person who made you laugh, or a thought that changed the way you see things.
 Most of these things will never make it into history books. Some won't even make it into your long-term memory. And let's be honest, your brain has probably misplaced a few things already. 😂
 But they happened. They mattered. They were yours.
 That's where this little space comes in.
@@ -44,24 +44,25 @@ Preserve voices, conversations, little recordings and sounds that photographs si
 NOTES
 A home for your thoughts, ideas, reflections, random observations and those brilliant midnight revelations you absolutely must remember the following morning.
 
+LIBRARY
+Keep your reading materials, books and intellectual adventures organised. Because apparently, collecting knowledge is another perfectly acceptable hobby.
+
 A FEW FRIENDLY SUGGESTIONS
-- Don't wait for extraordinary occasions to document your life.
-- Give your memories meaningful titles and dates.
-- Use tags to make things easier to find.
-- Attach photographs, videos and recordings whenever they add to your stories.
-- Explore the different sections and make use of everything available.
-- Don't feel pressured to document everything. Some moments deserve entire paragraphs; others deserve a single photograph.
+• Don't wait for extraordinary occasions to document your life.
+• Give your memories meaningful titles and dates.
+• Use tags to make things easier to find.
+• Attach photographs, videos and recordings whenever they add to your stories.
+• Explore the different sections and make use of everything available.
+• Don't feel pressured to document everything. Some moments deserve entire paragraphs; others deserve a single photograph.
+
 Most importantly, don't turn this into another chore. You're not here to maintain a perfect archive, compete with anyone or prove that you're living an interesting life.
 You're here to preserve a life.
 One day, you might open something you recorded years ago and find yourself smiling at a person you almost forgot you used to be. You might rediscover a thought, remember a voice or realise just how far you've come.
 And wouldn't that be lovely?
 So, make yourself comfortable. Explore, write, record, collect and occasionally come back to see what past you has been up to.
 Here's to the memories you'll make, the ones you'll keep, and the ones you'll be rather grateful you didn't forget.
-
-Welcome home, you. 🥂❤️",
-    tags: ["peace", "comfort", "ecstasy"]
-  }
-];
+Welcome home, you. 🥂❤️`
+};
 const PHOTOS = [
   // Add your photos here after placing them in assets/photos/
   // Example:
