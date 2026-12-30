@@ -324,8 +324,38 @@ function parseList(v){
   } catch { return []; }
 }
 
-// The entries written in data.js are shown to everyone and cannot be edited
-const builtInMemories = () => (Array.isArray(MEMORIES) ? MEMORIES : []).map(m => ({ ...m, builtIn: true }));
+// ---------- Welcome memory (one per account, system_key = "welcome") ----------
+const WELCOME_KEY = "welcome";
+const isWelcome = (m) => m.system_key === WELCOME_KEY;
+let welcomeReady = null;
+
+// Shared by every caller, so it runs once at a time; a failed attempt is retried later
+function ensureWelcomeMemory(){
+  welcomeReady ||= createWelcomeMemory().then(ok => { if(!ok) welcomeReady = null; });
+  return welcomeReady;
+}
+
+async function createWelcomeMemory(){
+  const found = await safe(sb().from("memories").select("id")
+    .eq("user_id", currentUser.id).eq("system_key", WELCOME_KEY));
+  if(found.error){ console.warn("Welcome memory check failed:", found.error); return false; }
+  if(found.data.length) return true;
+  if(!currentUser.created_at) return false; // never guess the registration date
+
+  const { error } = await safe(sb().from("memories").insert([{
+    user_id: currentUser.id,
+    system_key: WELCOME_KEY,
+    date: localDate(new Date(currentUser.created_at)), // signup instant as a local calendar day
+    title: WELCOME_MEMORY.title,
+    story: WELCOME_MEMORY.story,
+    tags: JSON.stringify(WELCOME_MEMORY.tags),
+    media: "[]",
+    locked: true
+  }]));
+  // 23505 = another tab or device created it first (unique index), which is fine
+  if(error && error.code !== "23505"){ console.warn("Welcome memory not created:", error); return false; }
+  return true;
+}
 
 async function fetchCloudMemories(){
   if(!sb()) return { list: [], error: new Error("Database client offline.") };
@@ -339,7 +369,7 @@ async function fetchCloudMemories(){
 
 async function getAllMemories(){
   const { list } = await fetchCloudMemories();
-  return [...list, ...builtInMemories()];
+  return list;
 }
 
 // Changes one memory only if nobody else has changed it since it was loaded
@@ -444,7 +474,7 @@ async function filterMemories(){
 
   const { list: cloud, error } = await fetchCloudMemories();
   // hide future memories
-  let list = [...cloud, ...builtInMemories()].filter(m => !isSealed(m));
+  let list = cloud.filter(m => !isSealed(m));
 
   if(tag){
     list = list.filter(m => (m.tags || []).includes(tag));
@@ -457,6 +487,7 @@ async function filterMemories(){
   }
 
   list = sortMemories(list, dir);
+  list.sort((a,b) => isWelcome(b) - isWelcome(a)); // welcome guide stays first
   renderMemories(list);
   if(error) $("#memoriesList")?.insertAdjacentHTML("afterbegin",
     `<div class="card"><div class="muted">Could not load your saved memories. Check the connection and open this tab again.</div></div>`);
@@ -482,7 +513,7 @@ function renderMemories(memories){
           <h3 class="mem-title">${escapeHtml(m.title)}</h3>
           <div class="muted small">${escapeHtml(m.story)}</div>
         </div>
-        <div class="mem-date">${m.locked ? "🔒 " : ""}${escapeHtml(m.date)}</div>
+        <div class="mem-date">${isWelcome(m) ? `<span class="tag">✦ Welcome</span> ` : m.locked ? "🔒 " : ""}${escapeHtml(m.date)}</div>
       </div>
       <div class="tags">
         ${(m.tags||[]).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("")}
@@ -563,8 +594,8 @@ async function openMemoryModal(m){
     </button>`;
   }).join("");
 
-  const actions = m.builtIn
-    ? `<div class="muted small" style="margin-top:14px;">Built-in entry (from data.js).</div>`
+  const actions = isWelcome(m)
+    ? `<div class="muted small" style="margin-top:14px;">✦ Welcome guide · read-only</div>`
     : `<div class="mem-modal-media">
         ${m.locked ? "" : `<button type="button" class="media-btn" id="memEditBtn">Edit</button>`}
         <button type="button" class="media-btn" id="memLockBtn">${m.locked ? "Unlock" : "Lock"}</button>
@@ -583,6 +614,7 @@ async function openMemoryModal(m){
 
   $("#modal").classList.add("show");
   $("#modal").setAttribute("aria-hidden", "false");
+  $("#modal .modal-inner").scrollTop = 0; // long stories always open at the top
 
   $("#memEditBtn")?.addEventListener("click", () => { closeModal(); startMemoryEdit(m); });
   $("#memLockBtn")?.addEventListener("click", async (e) => {
@@ -1314,6 +1346,7 @@ function openMemoryForm(){
 }
 
 function startMemoryEdit(m){
+  if(isWelcome(m)) return;
   setActiveSection("memories");
   resetMemoryForm();
   editingMemory = m;
@@ -1439,7 +1472,7 @@ async function initBackup() {
       // Assemble everything into a single V2 Backup Object
       const backup = {
         version: 2,
-        memories: mem.list,
+        memories: mem.list.filter(m => !isWelcome(m)), // every account has its own
         notes: notesApi?.pages() || [],
         mediaMeta,
         mediaData
@@ -1492,8 +1525,9 @@ async function initBackup() {
       const have = await fetchCloudMemories();
       if (have.error) throw new Error("Could not read your existing memories.");
       const keyOf = (m) => JSON.stringify([m.date, m.title, m.story]);
-      const seen = new Set([...have.list, ...builtInMemories()].map(keyOf));
+      const seen = new Set(have.list.map(keyOf));
       for (const m of (v1 ? data : data.memories) || []) {
+        if (isWelcome(m) || (m.title === WELCOME_MEMORY.title && m.story === WELCOME_MEMORY.story)) continue;
         if (seen.has(keyOf(m))) continue;
         seen.add(keyOf(m));
         const { error } = await safe(sb().from("memories").insert([{
@@ -1538,7 +1572,7 @@ async function initBackup() {
 // Re-read from the cloud whenever a tab is opened, so other devices' changes appear
 function refreshSection(id){
   if(!currentUser) return;
-  if(id === "memories") refreshMemoryViews();
+  if(id === "memories") ensureWelcomeMemory().then(refreshMemoryViews);
   if(id === "gallery") renderGallery();
   if(id === "audio") renderAudioList();
   if(id === "notes") notesApi?.refresh();
@@ -1783,8 +1817,11 @@ async function startApp(){
   step("Audio UI", initAudioUI);
   step("Voice recorder", initVoiceRecorder);
   step("Backup", initBackup);
-  step("Vault Remembers", initVaultRemembers);
-  step("Memories", refreshMemoryViews);
+  // the welcome memory must exist before memories are first listed
+  step("Welcome memory", ensureWelcomeMemory).then(() => {
+    step("Vault Remembers", initVaultRemembers);
+    step("Memories", refreshMemoryViews);
+  });
   step("Gallery", renderGallery);
   step("Audio", renderAudioList);
   step("Sync banner", () => renderSyncBanner());
